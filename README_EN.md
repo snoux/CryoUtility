@@ -1,3 +1,5 @@
+![CryoUtility — SWIFT UTILITY SDK](./assets/cover.svg)
+
 # CryoUtility
 
 Upgrade from 2.x by replacing the SwiftUtilityKit dependency and import with CryoUtility 3.0.0. Select CryoCore alone for lightweight field conversion. See the [migration examples](./README.md).

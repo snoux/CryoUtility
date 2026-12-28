@@ -1,3 +1,5 @@
+![CryoUtility — SWIFT UTILITY SDK](./assets/cover.svg)
+
 # CryoUtility
 
 [中文](./README.md) | [English](./README_EN.md) | [自动选择语言（GitHub Pages）](./docs/index.html)
