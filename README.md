@@ -16,7 +16,7 @@
 | 日期格式化、加减、比较和区间计算 | — | 支持 |
 | 长度、重量、面积、体积、温度、速度、时长换算与 BMI | — | 支持 |
 | 字符串校验、脱敏、编码与格式化 | — | 支持 |
-| 颜色转换、经纬度文本解析、校验和格式化 | — | 支持 |
+| 颜色转换、经纬度解析、校验、格式化与坐标系转换 | — | 支持 |
 | App 与设备信息、诊断快照、电池和网络状态监听 | — | 支持，部分功能受平台限制 |
 | 设备机型数据和多语言错误资源 | — | 包含 |
 
@@ -720,44 +720,138 @@ let idMask = "11010519491231002X".maskedChineseIDCard()
 
 ## 颜色转换
 
+半透明色可以写成 `(255, 102, 0, 0.5)`，省略 alpha 的 `(255, 102, 0)` 是不透明色。也支持带名称的 `rgb(...)` 和 `rgba(...)`。
+
+### SwiftUI 设置标签背景
+
 ```swift
-// 颜色字符串标准化为 hex
-let hex = try "rgba(255,102,0,0.5)".normalizedColorHex(includeAlpha: true)
+import SwiftUI
+import CryoUtility
+
+struct StatusBadge: View {
+    var body: some View {
+        Text("CryoUtility")
+            .foregroundStyle(Color(hex: "#8C3800"))
+            .padding(8)
+            .background(
+                Color(colorText: "(255, 102, 0, 0.5)"),
+                in: RoundedRectangle(cornerRadius: 8)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(Color(hex: "#FF660080"), lineWidth: 1)
+            }
+    }
+}
 ```
 
-说明：支持颜色字符串、整数、十六进制与系统颜色对象互转。
+### UIKit 设置标签背景和边框
 
-### ColorRGBA
+```swift
+import UIKit
+import CryoUtility
+
+@MainActor
+func styleStatusBadge(_ label: UILabel) {
+    label.text = "CryoUtility"
+    label.textColor = UIColor(rgb: 0x8C3800)
+    label.backgroundColor = UIColor(colorText: "(255, 102, 0, 0.5)")
+    label.layer.borderColor = ColorRGBA(hex: "#FF660080").cgColor
+    label.layer.borderWidth = 1
+    label.layer.cornerRadius = 8
+    label.clipsToBounds = true
+}
+```
+
+### CALayer 设置背景和边框
+
+```swift
+import QuartzCore
+import CryoUtility
+
+func styleBadgeLayer(_ layer: CALayer) {
+    layer.backgroundColor = ColorRGBA(normalizedRed: 1, green: 0.4, blue: 0, alpha: 0.5).cgColor
+    layer.borderColor = ColorRGBA("(255, 102, 0)").cgColor
+    layer.borderWidth = 1
+}
+```
+
+### 保存颜色为 HEX
+
+```swift
+import Foundation
+import SwiftUI
+import CryoUtility
+
+func saveBadgeBackground(_ color: Color, in environment: EnvironmentValues, to defaults: UserDefaults) {
+    defaults.set(color.rgba(in: environment).hexString(includeAlpha: true), forKey: "badge.background")
+}
+```
+
+保存深浅色自适应的系统色或资源色时，把 View 的实际环境传给 `rgba(in:)`。SwiftUI View 中可以用 `@Environment(\.self)` 读取环境。
+
+### 通道与透明度
+
+`ColorRGBA` 用 8 位通道保存颜色。传入 alpha 时，范围取决于使用的接口。
+
+| 写法 | RGB | Alpha |
+|---|---|---|
+| `ColorRGBA(r: 255, g: 102, b: 0, a: 128)` | 整数 0–255 | 整数 0–255，默认 255 |
+| `ColorRGBA(normalizedRed:green:blue:alpha:)` | 浮点数 0.0–1.0 | 浮点数 0.0–1.0，默认 1.0 |
+| 文本 `(255, 102, 0, 0.5)` | 整数 0–255 | 浮点数 0.0–1.0 |
+| `UIColor(red:green:blue:alpha:)`、`Color(.sRGB, red:green:blue:opacity:)` | 普通 sRGB 颜色用 0.0–1.0 | 0.0–1.0，0 为透明，1 为不透明 |
+| `#FF660080`、`0xFF660080` | 前三个字节依次为 R、G、B | 最后一个字节 `0x80` 表示 128/255 |
+
+半透明色在系统初始化器中传 `0.5`。当前 RGBA 文本解析时截断为 `127`（`7F`），而 `ColorRGBA` 的浮点通道初始化器舍入为 `128`（`80`）。需要保存确切的 8 位 alpha 时，可以直接用整数通道或 `#RRGGBBAA`。
+
+### 配置回退颜色
+
+便捷颜色初始化器和平台颜色的 `rgba` 取值共用 `ColorRGBA.fallbackColor`。输入无效时默认使用透明色 `.clear`。需要其他回退色时，可以在 App 启动时设置一次。
+
+```swift
+import CryoUtility
+
+ColorRGBA.fallbackColor = ColorRGBA(rgb: 0x3366CC)
+```
+
+赋值为 `.clear` 可恢复默认透明色。
+
+### API 参考
+
+#### ColorRGBA
 
 | 输入或用途 | API | 结果 |
 |---|---|---|
-| 已有整数通道值 | `init(red:green:blue:alpha:)` | 接收 0–255 的通道值，默认 alpha 为 255 |
-| 解析颜色文本 | `parse(_:)`、`fromHex(_:)`、`fromRGBString(_:)` | 将带 `#` 的 3、4、6、8 位十六进制文本，或 `rgb(...)`、`rgba(...)` 转成 `ColorRGBA` |
-| 解析打包整数 | `fromPackedInt(_:hasAlpha:)` | 默认按 `0xRRGGBB` 读取。传 `hasAlpha: true` 时按 `0xRRGGBBAA` 读取 |
+| 已有整数通道值 | `init(r:g:b:a:)` | 接收 0–255 的字节，默认 alpha 为 255 |
+| 已有归一化通道值 | `init(normalizedRed:green:blue:alpha:)` | 舍入为 8 位通道。超范围值限制在 0–1，NaN 按 0 处理 |
+| 解析颜色文本 | `ColorRGBA(_:)` 或 `ColorRGBA(hex:)` | 无效输入使用全局回退色。`hex:` 支持 3、4、6、8 位十六进制，可省略 `#` |
+| 解析打包整数 | `ColorRGBA(rgb:)`、`ColorRGBA(rgba:)` | RGB 取低 24 位，RGBA 按 `0xRRGGBBAA` 读取全部 32 位 |
 | 保存或传输颜色值 | `hexString(includeAlpha:prefixHash:)`、`packedInt(includeAlpha:)` | 分别得到十六进制文本或整数。保存透明度时传 `includeAlpha: true` |
 
-### 在字符串或整数上调用
+#### 字符串转换与输入校验
 
 | 输入 | API | 返回结果 |
 |---|---|---|
 | 颜色字符串 | `toColorRGBA()`、`normalizedColorHex(includeAlpha:prefixHash:)`、`colorToPackedInt(includeAlpha:)` | 分别返回通道结构、规范的十六进制文本和打包整数 |
-| 颜色字符串 | `toCGColor()`、`toUIColor()`、`toSwiftUIColor()` | 返回对应平台颜色对象，`UIColor` 需要 UIKit |
+| 颜色字符串 | `toCGColor()`、`toUIColor()`、`toSwiftUIColor()` | 使用 `try`，无效输入抛出 `ConversionError.invalidColor`。`toUIColor()` 需要 UIKit |
 | 打包整数 | `toColorRGBA(hasAlpha:)`、`toColorHex(hasAlpha:prefixHash:)` | 解码为通道结构或十六进制文本，`hasAlpha` 指定输入末尾是否带 alpha |
 
-### 颜色工厂函数
+需要取得具体的转换错误时使用 `parse(_:)`。
+
+#### 抛错的颜色工厂函数
+
 - `colorRGBA(_:)`：字符串直接创建 `ColorRGBA`
 - `cgColor(_:) / cgcolor(_:)`：字符串直接创建 `CGColor`
 - `uiColor(_:) / uicolor(_:)`：字符串直接创建 `UIColor`（UIKit）
 - `swiftUIColor(_:)`：字符串直接创建 `SwiftUI.Color`
 
-### 平台桥接
+#### 平台桥接
 
 | 场景 | API | 说明 |
 |---|---|---|
-| 浮点通道 → `ColorRGBA` | `ColorRGBA.init(red:green:blue:alpha:)` 的 `CGFloat` 重载 | 输入用 0–1，转换为 0–255 的整数通道 |
 | `ColorRGBA` → 平台颜色 | `cgColor`、`uiColor`、`swiftUIColor` | 读取属性得到对应的 CoreGraphics、UIKit 或 SwiftUI 对象 |
-| 平台颜色 → `ColorRGBA` | `ColorRGBA.init(cgColor:)`、`ColorRGBA.init(uiColor:)`、`UIColor.toColorRGBA()`、`Color.toColorRGBA()` | 转换为可读取 RGBA 通道的值。最后一项需要 SwiftUI 和 UIKit |
-| 直接构建 `UIColor` | `UIColor.init(_:)`、`init(hex:)`、`init(rgbString:)`、`init(colorString:)` | 输入分别为 `ColorRGBA`、十六进制文本、RGB 文本或任一受支持的颜色文本 |
+| 平台颜色 → `ColorRGBA` | `CGColor.rgba`、`UIColor.rgba`、`Color.rgba(in:)` | 无法转换为 8 位 sRGB 时使用全局回退色 |
+| 直接构建平台颜色 | `Color(rgb:)`、`Color(rgba:)`、`Color(hex:)`、`Color(colorText:)`、`UIColor(rgb:)`、`UIColor(rgba:)`、`UIColor(colorText:)` | 文本初始化失败时使用全局回退色 |
 
 ## 坐标转换
 
@@ -788,6 +882,32 @@ let dict = c.dictionary()
 | 序列化为文本或元组 | `string(order:separator:fractionDigits:)`、`tuple(order:)` | 按指定顺序输出，文本可设分隔符与小数位 |
 | 导出字典 | `dictionary()` | 返回 `[String: Double]`，固定使用 `latitude` 和 `longitude` 两个键 |
 | 纠正装反的经纬度字段 | `swappedLatLon()` | 返回交换经纬度后的坐标，可用 `isValidCoordinate` 检查结果 |
+
+### 坐标系之间转换
+
+在 `CLLocationCoordinate2D` 上调用 `converted(from:to:)`，传入数据实际使用的坐标系。换算在本地完成，无需网络或 API Key。
+
+| 坐标系 | 常见来源或目标 |
+|---|---|
+| `.wgs84` | GPS 原始经纬度，或接收 WGS84 的地图接口 |
+| `.gcj02` | 火星坐标，高德、腾讯的国内地图常用 |
+| `.bd09LL` | 百度经纬度，单位为度 |
+
+```swift
+import CoreLocation
+import CryoUtility
+
+let gps = CLLocationCoordinate2D(latitude: 39.915, longitude: 116.404)
+let gcj = try gps.converted(from: .wgs84, to: .gcj02)
+let baidu = try gcj.converted(from: .gcj02, to: .bd09LL)
+let gcjFromBaidu = try baidu.converted(from: .bd09LL, to: .gcj02)
+let estimatedGPS = try gcjFromBaidu.converted(from: .gcj02, to: .wgs84)
+let amapText = gcj.string(order: .longitudeLatitude) // 116.410244,39.916404
+```
+
+三种坐标系的六个方向都可用。无效经纬度会抛出 `.invalidCoordinate`。来源与目标相同，或点位于算法覆盖矩形外时，返回原坐标。覆盖矩形可能包含使用 WGS84 的周边地区。处理边境或海外数据时，按目标地图产品实际要求选择坐标系。
+
+离线结果为近似值，反算回 WGS84 时也应保留原始 GPS 数据。业务要求与厂商结果严格一致时，使用对应的官方接口。 [高德转换接口](https://lbs.amap.com/api/webservice/guide/api/convert) · [百度转换接口](https://lbsyun.baidu.com/docs/webapi?title=geoconv%2Fguide%2Fchangeposition-base) · [开源偏移算法](https://github.com/wandergis/coordTransform_py)
 
 ## 设备与系统状态
 

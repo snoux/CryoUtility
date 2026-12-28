@@ -12,11 +12,10 @@ public extension ColorRGBA {
     ///   - alpha: 透明度（0...1）。
     /// - Throws: `ConversionError.invalidColor`
     init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat = 1.0) throws {
-        let r = Int((red * 255).rounded())
-        let g = Int((green * 255).rounded())
-        let b = Int((blue * 255).rounded())
-        let a = Int((alpha * 255).rounded())
-        try self.init(red: r, green: g, blue: b, alpha: a)
+        guard [red, green, blue, alpha].allSatisfy({ (0...1).contains($0) }) else {
+            throw ConversionError.invalidColor("(\(red),\(green),\(blue),\(alpha))")
+        }
+        self.init(normalizedRed: Double(red), green: Double(green), blue: Double(blue), alpha: Double(alpha))
     }
 
     /// 快速通过十六进制字符串创建颜色。
@@ -30,7 +29,7 @@ public extension ColorRGBA {
 
     /// 快速通过 RGB/RGBA 字符串创建颜色。
     ///
-    /// 例如：`rgb(255,102,0)`、`rgba(255,102,0,0.5)`。
+    /// 例如 `rgb(255,102,0)`、`rgba(255,102,0,0.5)` 或 `(255,102,0,0.5)`。
     ///
     /// - Parameter text: RGB/RGBA 颜色字符串。
     /// - Returns: 解析后的颜色。
@@ -89,19 +88,17 @@ public extension ColorRGBA {
     }
 }
 
+public extension CGColor {
+    /// 导出为 8 位 sRGB，无法转换时使用全局回退色。
+    var rgba: ColorRGBA { (try? ColorRGBA(cgColor: self)) ?? .fallbackColor }
+}
+
 #if canImport(UIKit)
 import UIKit
 
 public extension ColorRGBA {
     /// 转为 `UIColor`。
-    var uiColor: UIColor {
-        UIColor(
-            red: CGFloat(red) / 255,
-            green: CGFloat(green) / 255,
-            blue: CGFloat(blue) / 255,
-            alpha: CGFloat(alpha) / 255
-        )
-    }
+    var uiColor: UIColor { UIColor(self) }
 
     /// 从 `UIColor` 创建 `ColorRGBA`。
     ///
@@ -132,6 +129,18 @@ public extension UIColor {
             alpha: CGFloat(color.alpha) / 255
         )
     }
+
+    /// 从打包的 RGB 整数创建颜色（`0xRRGGBB`）。
+    convenience init(rgb: UInt32) { self.init(ColorRGBA(rgb: rgb)) }
+
+    /// 从打包的 RGBA 整数创建颜色（`0xRRGGBBAA`）。
+    convenience init(rgba: UInt32) { self.init(ColorRGBA(rgba: rgba)) }
+
+    /// 从 HEX 或 RGB/RGBA 文本创建颜色，解析失败时使用全局回退色。
+    convenience init(colorText: String) { self.init(ColorRGBA(colorText)) }
+
+    /// 导出为 8 位 RGBA，无法转换时使用全局回退色。
+    var rgba: ColorRGBA { (try? toColorRGBA()) ?? .fallbackColor }
 
     /// 转为 `ColorRGBA`。
     ///
@@ -178,14 +187,36 @@ import SwiftUI
 public extension ColorRGBA {
     /// 转为 `SwiftUI.Color`。
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    var swiftUIColor: Color {
-        Color(
+    var swiftUIColor: Color { Color(self) }
+}
+
+public extension Color {
+    /// 从 8 位 sRGB 通道创建 SwiftUI 颜色。
+    init(_ color: ColorRGBA) {
+        self.init(
             .sRGB,
-            red: Double(red) / 255,
-            green: Double(green) / 255,
-            blue: Double(blue) / 255,
-            opacity: Double(alpha) / 255
+            red: Double(color.red) / 255,
+            green: Double(color.green) / 255,
+            blue: Double(color.blue) / 255,
+            opacity: Double(color.alpha) / 255
         )
+    }
+
+    /// 从打包的 RGB 整数创建颜色（`0xRRGGBB`）。
+    init(rgb: UInt32) { self.init(ColorRGBA(rgb: rgb)) }
+
+    /// 从打包的 RGBA 整数创建颜色（`0xRRGGBBAA`）。
+    init(rgba: UInt32) { self.init(ColorRGBA(rgba: rgba)) }
+
+    /// 从 HEX 创建颜色，可省略 #。解析失败时使用全局回退色。
+    init(hex: String) { self.init(ColorRGBA(hex: hex)) }
+
+    /// 从带 # 的 HEX 或 RGB/RGBA 文本创建颜色，解析失败时使用全局回退色。
+    init(colorText: String) { self.init(ColorRGBA(colorText)) }
+
+    /// 导出指定 SwiftUI 环境下的 8 位 sRGB，无法转换时使用全局回退色。
+    func rgba(in environment: EnvironmentValues = EnvironmentValues()) -> ColorRGBA {
+        resolve(in: environment).cgColor.rgba
     }
 }
 
@@ -208,6 +239,7 @@ public extension Color {
         try UIColor(self).toColorRGBA()
     }
 }
+#endif
 
 @available(iOS 13.0, tvOS 13.0, watchOS 6.0, *)
 public extension String {
@@ -218,6 +250,5 @@ public extension String {
         try ColorRGBA.parse(self).swiftUIColor
     }
 }
-#endif
 #endif
 #endif

@@ -1,8 +1,14 @@
+#if canImport(UIKit)
+import UIKit
+#endif
 import Foundation
 import Testing
 @testable import CryoUtility
 #if canImport(CoreLocation)
 import CoreLocation
+#endif
+#if canImport(SwiftUI)
+import SwiftUI
 #endif
 
 @Suite("CryoUtility Tests")
@@ -69,6 +75,14 @@ struct CryoUtilityTests {
 
         let fromRGB = try ColorRGBA.fromRGBString("rgba(255,102,0,0.5)")
         #expect(fromRGB.hexString(includeAlpha: true) == "#FF66007F")
+        #expect(try ColorRGBA.parse("(255, 102, 0, 0.5)") == fromRGB)
+        #expect(try "(255, 102, 0, 0.5)".toCGColor().rgba == fromRGB)
+        #expect(try ColorRGBA.parse("(255, 102, 0)") == ColorRGBA(rgb: 0xFF6600))
+        #expect(throws: ConversionError.self) { try ColorRGBA.parse("(255,102,0,)") }
+        #expect(throws: ConversionError.self) { try ColorRGBA.parse("rgb(255,102,0,0.5)") }
+
+        #expect(try ColorRGBA.parse("rgb(255,\t102, 0)") == ColorRGBA(rgb: 0xFF6600))
+        #expect(throws: ConversionError.self) { try ColorRGBA.parse("rgb(2 55,102,0)") }
 
         let cg = try "#3366CC".toCGColor()
         let backFromCG = try ColorRGBA(cgColor: cg)
@@ -81,6 +95,45 @@ struct CryoUtilityTests {
         let cg2 = try cgcolor("rgb(255,102,0)")
         let back2 = try ColorRGBA(cgColor: cg2)
         #expect(back2.hexString() == "#FF6600")
+    }
+
+    @Test("Convenience colors preserve bytes and handle invalid input safely")
+    func testConvenienceColors() throws {
+        let orange = ColorRGBA(r: 255, g: 102, b: 0, a: 128)
+        #expect(ColorRGBA(rgba: 0xFF660080) == orange)
+        #expect(ColorRGBA(rgb: 0xFF6600).hexString() == "#FF6600")
+        #expect(ColorRGBA(hex: " FF660080 ") == orange)
+        #expect(ColorRGBA(normalizedRed: 1, green: 0.4, blue: 0, alpha: 0.5) == orange)
+        #expect(ColorRGBA("rgba(255, 102, 0, 0.5)").alpha == 127)
+        #expect(ColorRGBA(normalizedRed: .infinity, green: -.infinity, blue: .nan) == ColorRGBA(rgb: 0xFF0000))
+        #expect(ColorRGBA(hex: "#+F0000") == .clear)
+        #expect(ColorRGBA("rgba(255, 102, 0, 0.5x)") == .clear)
+        #expect(ColorRGBA("rgba(255, 102, 0, 1e100)").alpha == 255)
+        #expect(ColorRGBA("").cgColor.rgba == .clear)
+        #expect(orange.cgColor.rgba == orange)
+        #expect(throws: ConversionError.self) {
+            try ColorRGBA(red: CGFloat.nan, green: 0, blue: 0)
+        }
+
+        let original = ColorRGBA.fallbackColor
+        defer { ColorRGBA.fallbackColor = original }
+        ColorRGBA.fallbackColor = orange
+        #expect(ColorRGBA("invalid") == orange)
+        #expect(ColorRGBA("(255, 102, 0, bad)").cgColor.rgba == orange)
+        #expect(ColorRGBA(hex: "") == orange)
+        #expect(throws: ConversionError.self) { try "".toCGColor() }
+        #expect(try "#3366CC".toCGColor().rgba == ColorRGBA(rgb: 0x3366CC))
+        #expect(throws: ConversionError.self) { try ColorRGBA.parse("") }
+        #if canImport(SwiftUI)
+        #expect(Color(hex: "").rgba() == orange)
+        #expect(throws: ConversionError.self) { try "".toSwiftUIColor() }
+        #expect(Color(colorText: "").rgba() == orange)
+        #expect(Color(ColorRGBA("").cgColor).rgba() == orange)
+        #if canImport(UIKit)
+        #expect(throws: ConversionError.self) { try "".toUIColor() }
+        #expect(UIColor(colorText: "").rgba == orange)
+        #endif
+        #endif
     }
 
     @Test("Date conversion and comparison")
@@ -376,6 +429,49 @@ struct CryoUtilityTests {
         let c3 = try CLLocationCoordinate2D.make(from: dict)
         #expect(c3.latitude == c1.latitude)
         #expect(c3.longitude == c1.longitude)
+    }
+
+    @Test("WGS84, GCJ-02 and BD-09LL offsets match reference points")
+    func testCoordinateSystemConversion() throws {
+        let gps = CLLocationCoordinate2D(latitude: 39.915, longitude: 116.404)
+        let gcj = try gps.converted(from: .wgs84, to: .gcj02)
+        #expect(abs(gcj.latitude - 39.91640428150164) < 1e-9)
+        #expect(abs(gcj.longitude - 116.41024449916938) < 1e-9)
+
+        let baidu = try gcj.converted(from: .gcj02, to: .bd09LL)
+        #expect(abs(baidu.latitude - 39.922699552216216) < 1e-9)
+        #expect(abs(baidu.longitude - 116.41662724378733) < 1e-9)
+        let baiduFromGPS = try gps.converted(from: .wgs84, to: .bd09LL)
+        #expect(baiduFromGPS.latitude == baidu.latitude)
+        #expect(baiduFromGPS.longitude == baidu.longitude)
+
+        let gcjFromBaidu = try baidu.converted(from: .bd09LL, to: .gcj02)
+        #expect(abs(gcjFromBaidu.latitude - gcj.latitude) < 1e-5)
+        #expect(abs(gcjFromBaidu.longitude - gcj.longitude) < 1e-5)
+        let gpsFromGCJ = try gcj.converted(from: .gcj02, to: .wgs84)
+        #expect(abs(gpsFromGCJ.latitude - gps.latitude) < 1e-8)
+        #expect(abs(gpsFromGCJ.longitude - gps.longitude) < 1e-8)
+        let gpsFromBaidu = try baidu.converted(from: .bd09LL, to: .wgs84)
+        #expect(abs(gpsFromBaidu.latitude - gps.latitude) < 1e-5)
+        #expect(abs(gpsFromBaidu.longitude - gps.longitude) < 1e-5)
+    }
+
+    @Test("Coordinate system conversion handles identity, overseas and invalid points")
+    func testCoordinateSystemBounds() throws {
+        let london = CLLocationCoordinate2D(latitude: 51.5074, longitude: -0.1278)
+        let overseas = try london.converted(from: .wgs84, to: .bd09LL)
+        #expect(overseas.latitude == london.latitude)
+        #expect(overseas.longitude == london.longitude)
+
+        let beijing = CLLocationCoordinate2D(latitude: 39.915, longitude: 116.404)
+        let same = try beijing.converted(from: .gcj02, to: .gcj02)
+        #expect(same.latitude == beijing.latitude)
+        #expect(same.longitude == beijing.longitude)
+
+        let invalid = CLLocationCoordinate2D(latitude: .nan, longitude: 120)
+        #expect(throws: ConversionError.self) {
+            try invalid.converted(from: .wgs84, to: .gcj02)
+        }
     }
     #endif
 }

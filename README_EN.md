@@ -17,7 +17,7 @@ Both products ship in one Swift package and share a version. Select **CryoCore**
 | Money, percentages, number formatting and Chinese uppercase amounts | No | Yes |
 | Date formatting, arithmetic, comparison and ranges | No | Yes |
 | Unit conversion, BMI, string validation, masking and formatting | No | Yes |
-| Color conversion and coordinate parsing, validation and formatting | No | Yes |
+| Color conversion, coordinate parsing, validation, formatting and coordinate system conversion | No | Yes |
 | App and device info, diagnostics, battery and network monitoring | No | Yes, platform dependent |
 | Device model data and localized error resources | No | Yes |
 
@@ -646,44 +646,138 @@ These properties return `Bool` and are useful for checking input before submissi
 
 ## Color conversion
 
+Use `(255, 102, 0, 0.5)` for a semi-transparent color or `(255, 102, 0)` for an opaque one. The named forms `rgb(...)` and `rgba(...)` are also supported.
+
+### SwiftUI badge with a translucent background
+
 ```swift
-// Normalize color string to hex
-let hex = try "rgba(255,102,0,0.5)".normalizedColorHex(includeAlpha: true)
+import SwiftUI
+import CryoUtility
+
+struct StatusBadge: View {
+    var body: some View {
+        Text("CryoUtility")
+            .foregroundStyle(Color(hex: "#8C3800"))
+            .padding(8)
+            .background(
+                Color(colorText: "(255, 102, 0, 0.5)"),
+                in: RoundedRectangle(cornerRadius: 8)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(Color(hex: "#FF660080"), lineWidth: 1)
+            }
+    }
+}
 ```
 
-Description: Convert among color string/int/hex and platform color types.
+### UIKit label background and border
 
-### `ColorRGBA`
+```swift
+import UIKit
+import CryoUtility
+
+@MainActor
+func styleStatusBadge(_ label: UILabel) {
+    label.text = "CryoUtility"
+    label.textColor = UIColor(rgb: 0x8C3800)
+    label.backgroundColor = UIColor(colorText: "(255, 102, 0, 0.5)")
+    label.layer.borderColor = ColorRGBA(hex: "#FF660080").cgColor
+    label.layer.borderWidth = 1
+    label.layer.cornerRadius = 8
+    label.clipsToBounds = true
+}
+```
+
+### CALayer background and border
+
+```swift
+import QuartzCore
+import CryoUtility
+
+func styleBadgeLayer(_ layer: CALayer) {
+    layer.backgroundColor = ColorRGBA(normalizedRed: 1, green: 0.4, blue: 0, alpha: 0.5).cgColor
+    layer.borderColor = ColorRGBA("(255, 102, 0)").cgColor
+    layer.borderWidth = 1
+}
+```
+
+### Save a color as HEX
+
+```swift
+import Foundation
+import SwiftUI
+import CryoUtility
+
+func saveBadgeBackground(_ color: Color, in environment: EnvironmentValues, to defaults: UserDefaults) {
+    defaults.set(color.rgba(in: environment).hexString(includeAlpha: true), forKey: "badge.background")
+}
+```
+
+For a dynamic system or asset color, pass the view's actual environment. Inside a SwiftUI view, read it with `@Environment(\.self)`.
+
+### Channel values and opacity
+
+`ColorRGBA` stores 8-bit channels. The alpha range depends on the interface you use.
+
+| Input | RGB | Alpha |
+|---|---|---|
+| `ColorRGBA(r: 255, g: 102, b: 0, a: 128)` | Integers from 0 to 255 | Integer from 0 to 255, defaults to 255 |
+| `ColorRGBA(normalizedRed:green:blue:alpha:)` | Values from 0.0 to 1.0 | Value from 0.0 to 1.0, defaults to 1.0 |
+| Text such as `(255, 102, 0, 0.5)` | Integers from 0 to 255 | Value from 0.0 to 1.0 |
+| `UIColor(red:green:blue:alpha:)`, `Color(.sRGB, red:green:blue:opacity:)` | Use 0.0 to 1.0 for standard sRGB | 0.0 to 1.0, from transparent to opaque |
+| `#FF660080`, `0xFF660080` | The first three bytes are R, G, and B | The last byte `0x80` represents 128/255 |
+
+Pass `0.5` to a system initializer for 50% opacity. The current RGB(A) text parser truncates to `127` (`7F`), and the floating-point `ColorRGBA` initializer rounds to `128` (`80`). Use an integer channel or `#RRGGBBAA` to preserve an exact 8-bit alpha value.
+
+### Configure a fallback color
+
+Convenience initializers and platform color `rgba` accessors share `ColorRGBA.fallbackColor`. Invalid input uses transparent `.clear` by default. To use a different fallback, configure it once at app startup.
+
+```swift
+import CryoUtility
+
+ColorRGBA.fallbackColor = ColorRGBA(rgb: 0x3366CC)
+```
+
+Assign `.clear` to restore the default.
+
+### API reference
+
+#### `ColorRGBA`
 
 | Input or task | API | Result |
 |---|---|---|
-| Integer channel values | `init(red:green:blue:alpha:)` | Create a color from channels in 0–255. Alpha defaults to 255 |
-| Parse color text | `parse(_:)`, `fromHex(_:)`, `fromRGBString(_:)` | Convert `#`-prefixed 3-, 4-, 6-, or 8-digit hex, `rgb(...)`, or `rgba(...)` to `ColorRGBA` |
-| Parse a packed integer | `fromPackedInt(_:hasAlpha:)` | Read `0xRRGGBB` by default or `0xRRGGBBAA` with `hasAlpha: true` |
+| Integer channel values | `init(r:g:b:a:)` | Takes byte values in 0–255. Alpha defaults to 255 |
+| Normalized channels | `init(normalizedRed:green:blue:alpha:)` | Rounds to 8-bit channels. Values outside 0–1 are clamped and NaN is treated as zero |
+| Parse color text | `ColorRGBA(_:)` or `ColorRGBA(hex:)` | Invalid input uses the configured fallback. The `hex:` initializer accepts 3, 4, 6 or 8 digits with an optional `#` |
+| Parse a packed integer | `ColorRGBA(rgb:)`, `ColorRGBA(rgba:)` | RGB uses the low 24 bits and RGBA uses all 32 bits in `0xRRGGBBAA` order |
 | Store or send a color | `hexString(includeAlpha:prefixHash:)`, `packedInt(includeAlpha:)` | Return hexadecimal text or a packed integer. Pass `includeAlpha: true` to preserve alpha |
 
-### Call on a string or integer
+#### Convert text and validate input
 
 | Input | API | Result |
 |---|---|---|
 | Color text | `toColorRGBA()`, `normalizedColorHex(includeAlpha:prefixHash:)`, `colorToPackedInt(includeAlpha:)` | Return the channel values, normalized hex, or packed integer, respectively |
-| Color text | `toCGColor()`, `toUIColor()`, `toSwiftUIColor()` | Return a platform color. `UIColor` requires UIKit |
+| Color text | `toCGColor()`, `toUIColor()`, `toSwiftUIColor()` | Use `try`. Invalid input throws `ConversionError.invalidColor`. `toUIColor()` requires UIKit |
 | Packed integer | `toColorRGBA(hasAlpha:)`, `toColorHex(hasAlpha:prefixHash:)` | Decode to channels or hex text. `hasAlpha` indicates whether the input ends in an alpha byte |
 
-### Color factories
+Use `parse(_:)` when you need a specific conversion error instead of a fallback.
+
+#### Throwing color factories
+
 - `colorRGBA(_:)`: create `ColorRGBA` directly from string
 - `cgColor(_:) / cgcolor(_:)`: create `CGColor` directly from string
 - `uiColor(_:) / uicolor(_:)`: create `UIColor` directly from string (UIKit)
 - `swiftUIColor(_:)`: create `SwiftUI.Color` directly from string
 
-### Platform bridge
+#### Platform bridge
 
 | Task | API | Details |
 |---|---|---|
-| Build `ColorRGBA` from floating-point channels | The `CGFloat` overload of `ColorRGBA.init(red:green:blue:alpha:)` | Supply channels in 0–1 to get integer channels in 0–255 |
 | Convert `ColorRGBA` to a platform color | `cgColor`, `uiColor`, `swiftUIColor` | Read the property for CoreGraphics, UIKit, or SwiftUI, respectively |
-| Convert a platform color to `ColorRGBA` | `ColorRGBA.init(cgColor:)`, `ColorRGBA.init(uiColor:)`, `UIColor.toColorRGBA()`, `Color.toColorRGBA()` | Read the result's RGBA channels. The final method requires SwiftUI and UIKit |
-| Create a `UIColor` directly | `UIColor.init(_:)`, `init(hex:)`, `init(rgbString:)`, `init(colorString:)` | Pass `ColorRGBA`, hex text, RGB text, or any supported color text, respectively |
+| Export platform colors to `ColorRGBA` | `CGColor.rgba`, `UIColor.rgba`, `Color.rgba(in:)` | Uses the fallback if the color cannot be converted to 8-bit sRGB |
+| Create a platform color directly | `Color(rgb:)`, `Color(rgba:)`, `Color(hex:)`, `Color(colorText:)`, `UIColor(rgb:)`, `UIColor(rgba:)`, `UIColor(colorText:)` | Text initializers use the fallback on invalid input |
 
 ## Coordinate conversion
 
@@ -714,6 +808,32 @@ Description: On CoreLocation-capable platforms, supports bidirectional conversio
 | Serialize as text or a tuple | `string(order:separator:fractionDigits:)`, `tuple(order:)` | Output in the requested order. Text also accepts a separator and a decimal-place count |
 | Export a dictionary | `dictionary()` | A `[String: Double]` with fixed `latitude` and `longitude` keys |
 | Correct swapped fields | `swappedLatLon()` | A coordinate with latitude and longitude exchanged. Check it with `isValidCoordinate` |
+
+### Convert between coordinate systems
+
+Call `converted(from:to:)` on a `CLLocationCoordinate2D` and specify its actual source system. The conversion runs offline.
+
+| System | Typical source or destination |
+|---|---|
+| `.wgs84` | Raw GPS coordinates and map APIs that accept WGS84 |
+| `.gcj02` | GCJ-02 coordinates used by Amap and Tencent in their China map products |
+| `.bd09LL` | Baidu longitude and latitude in degrees |
+
+```swift
+import CoreLocation
+import CryoUtility
+
+let gps = CLLocationCoordinate2D(latitude: 39.915, longitude: 116.404)
+let gcj = try gps.converted(from: .wgs84, to: .gcj02)
+let baidu = try gcj.converted(from: .gcj02, to: .bd09LL)
+let gcjFromBaidu = try baidu.converted(from: .bd09LL, to: .gcj02)
+let estimatedGPS = try gcjFromBaidu.converted(from: .gcj02, to: .wgs84)
+let amapText = gcj.string(order: .longitudeLatitude) // 116.410244,39.916404
+```
+
+All six conversion directions are available. Invalid coordinates throw `.invalidCoordinate`. Passing the same system or a point outside the algorithm's coarse coverage rectangle returns the original point. The rectangle can include nearby regions where a map service uses WGS84. For border regions or overseas data, select the system documented by the target map product.
+
+The algorithm is approximate, including when converting back to WGS84. Keep the original GPS values when available. When a result must match a vendor's official output, use its conversion interface. [Amap](https://lbs.amap.com/api/webservice/guide/api/convert) · [Baidu](https://lbsyun.baidu.com/docs/webapi?title=geoconv%2Fguide%2Fchangeposition-base) · [Open-source offset formulas](https://github.com/wandergis/coordTransform_py)
 
 ## Device and system status
 
