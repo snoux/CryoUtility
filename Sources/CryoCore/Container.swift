@@ -3,7 +3,11 @@ import Foundation
 public extension KeyedDecodingContainer {
     /// 将指定字段转换为 String，缺失、null 或格式错误时返回 nil。
     func stringIfPresent(_ key: Key) -> String? {
-        (try? decode(CryoField.self, forKey: key))?.string
+        // 优先保留金额字符串和布尔值，再尝试十进制数，最后处理超出 Decimal 范围的浮点数。
+        if let text = try? decode(String.self, forKey: key) { return text }
+        if let flag = try? decode(Bool.self, forKey: key) { return flag.string }
+        if let number = try? decode(Decimal.self, forKey: key) { return number.string }
+        return (try? decode(Double.self, forKey: key))?.string
     }
 
     /// 读取 String，仅在转换失败时使用默认值 ""。
@@ -13,7 +17,7 @@ public extension KeyedDecodingContainer {
 
     /// 将指定字段转换为 Int，缺失、null 或格式错误时返回 nil。
     func intIfPresent(_ key: Key) -> Int? {
-        (try? decode(CryoField.self, forKey: key))?.int
+        stringIfPresent(key)?.int
     }
 
     /// 读取 Int，仅在转换失败时使用默认值 0。
@@ -23,7 +27,7 @@ public extension KeyedDecodingContainer {
 
     /// 将指定字段转换为 Int64，缺失、null 或格式错误时返回 nil。
     func int64IfPresent(_ key: Key) -> Int64? {
-        (try? decode(CryoField.self, forKey: key))?.int64
+        stringIfPresent(key)?.int64
     }
 
     /// 读取 Int64，仅在转换失败时使用默认值 0。
@@ -33,7 +37,7 @@ public extension KeyedDecodingContainer {
 
     /// 将指定字段转换为 Float，缺失、null 或格式错误时返回 nil。
     func floatIfPresent(_ key: Key) -> Float? {
-        (try? decode(CryoField.self, forKey: key))?.float
+        stringIfPresent(key)?.float
     }
 
     /// 读取 Float，仅在转换失败时使用默认值 0。
@@ -43,7 +47,7 @@ public extension KeyedDecodingContainer {
 
     /// 将指定字段转换为 Double，缺失、null 或格式错误时返回 nil。
     func doubleIfPresent(_ key: Key) -> Double? {
-        (try? decode(CryoField.self, forKey: key))?.double
+        stringIfPresent(key)?.double
     }
 
     /// 读取 Double，仅在转换失败时使用默认值 0。
@@ -53,7 +57,7 @@ public extension KeyedDecodingContainer {
 
     /// 将指定字段转换为 Bool，缺失、null 或格式错误时返回 nil。
     func boolIfPresent(_ key: Key) -> Bool? {
-        (try? decode(CryoField.self, forKey: key))?.bool
+        stringIfPresent(key)?.bool
     }
 
     /// 读取 Bool，仅在转换失败时使用默认值 false。
@@ -63,7 +67,7 @@ public extension KeyedDecodingContainer {
 
     /// 将指定字段转换为 Decimal，缺失、null 或格式错误时返回 nil。
     func decimalIfPresent(_ key: Key) -> Decimal? {
-        (try? decode(CryoField.self, forKey: key))?.decimal
+        stringIfPresent(key)?.decimal
     }
 
     /// 读取 Decimal，仅在转换失败时使用默认值 0。
@@ -73,7 +77,7 @@ public extension KeyedDecodingContainer {
 
     /// 将指定字段转换为 Date，缺失、null 或格式错误时返回 nil。
     func dateIfPresent(_ key: Key, format: CryoDateFormat) -> Date? {
-        (try? decode(CryoField.self, forKey: key))?.date(format: format)
+        stringIfPresent(key)?.date(format: format)
     }
 
     /// 读取 Date，仅在转换失败时使用默认值（默认 nil）。

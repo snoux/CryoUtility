@@ -32,6 +32,11 @@ import CryoUtility
     #expect("2.5".float == 2.5)
     #expect(true.string == "true")
     #expect(UInt64.max.int64 == nil)
+    #expect(UInt64.max.int == nil)
+    #expect(Int64.min.int64 == Int64.min)
+    #expect(0.bool == false)
+    #expect(1.bool == true)
+    #expect(2.bool == nil)
     #expect(UInt64.max.string == "18446744073709551615")
     #expect(NSNumber(value: 1).string == "1")
     #expect(NSNumber(value: true).string == "true")
@@ -39,4 +44,34 @@ import CryoUtility
     #expect(Double.nan.string == nil)
     #expect(Decimal(8).int == 8)
     #expect(5.5.int == nil)
+}
+
+/// 原生解码复用单值规则，缺失、null 和容器不会变成合法标量。
+@Test func nativeContainerConversions() throws {
+    struct Profile: Decodable {
+        enum Key: String, CodingKey { case id, age, amount, flag, timestamp, empty, invalid, absent, list, nested, ratio, large }
+        init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: Key.self)
+            #expect(values.string(.id) == "9007199254740993")
+            #expect(values.int(.age, default: -1) == 0)
+            #expect(values.decimalIfPresent(.amount)?.description == "12345678901234567890.123456789012345678")
+            #expect(values.bool(.flag, default: true) == false)
+            #expect(values.intIfPresent(.flag) == nil)
+            #expect(values.date(.timestamp, format: .seconds) == Date(timeIntervalSince1970: 1))
+            #expect(values.string(.empty, default: "fallback") == "")
+            #expect(values.intIfPresent(.invalid) == nil)
+            #expect(values.int(.absent, default: -1) == -1)
+            #expect(values.stringIfPresent(.list) == nil)
+            #expect(values.stringIfPresent(.nested) == nil)
+            #expect(values.floatIfPresent(.ratio) == 1.5)
+            #expect(values.double(.ratio) == 1.5)
+            #expect(values.int64IfPresent(.large) == Int64.max)
+        }
+    }
+    let data = Data("""
+    {"id":9007199254740993,"age":"0","amount":"12345678901234567890.123456789012345678",
+     "flag":false,"timestamp":1,"empty":"","invalid":null,"list":[],"nested":{},
+     "ratio":1.5,"large":9223372036854775807}
+    """.utf8)
+    _ = try JSONDecoder().decode(Profile.self, from: data)
 }
