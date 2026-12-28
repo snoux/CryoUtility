@@ -35,7 +35,7 @@ enum DecimalParser {
             throw ConversionError.invalidNumber(text)
         }
 
-        guard let number = CryoField(trimmed).decimal else { throw ConversionError.invalidNumber(text) }
+        guard let number = trimmed.decimal else { throw ConversionError.invalidNumber(text) }
         return number
     }
 }

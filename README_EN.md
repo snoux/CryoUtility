@@ -10,7 +10,8 @@ Both products ship in one Swift package and share a version. Select **CryoCore**
 
 | Feature | CryoCore | CryoUtility |
 | --- | --- | --- |
-| CryoField and KeyedDecodingContainer helpers with optional results or defaults | Yes | Yes |
+| Direct conversions such as `"18".int` and `10086.string` | Yes | Yes |
+| Decodable field conversion with optional results or defaults | Yes | Yes |
 | String, Int, Int64, Float, Double, Bool and Decimal conversion | Yes | Yes |
 | Date parsing from Unix seconds, milliseconds, ISO 8601 or custom formats | Yes | Yes |
 | Money, percentages, number formatting and Chinese uppercase amounts | No | Yes |
@@ -52,7 +53,7 @@ Requires Swift 6.2+ and iOS / iPadOS 17, macOS 14, tvOS 17, watchOS 10, or visio
 import CryoCore
 
 // Parse a decimal string. Invalid input returns nil.
-if let price = CryoField("128.88").decimal {
+if let price = "128.88".decimal {
     print(price) // 128.88
 }
 ```
@@ -63,12 +64,31 @@ if let price = CryoField("128.88").decimal {
 import CryoUtility
 
 // Parse with the included CryoCore helpers, then format for display.
-if let price = CryoField("128.88").decimal {
+if let price = "128.88".decimal {
     print(price.toChineseUppercaseCurrency()) // 壹佰贰拾捌元捌角捌分
 }
 ```
 
 - Watch here: [CryoUtility Demo Video](https://github.com/snoux/CryoUtility/releases/download/1.0.0/demo.mp4)
+
+### Convert individual values
+
+Read the target type directly on the value. Invalid input returns `nil`. Use `??` for a fallback. Both products support these conversions.
+
+```swift
+import CryoCore
+
+// Convert the value directly without creating a wrapper.
+let id = 10086.string               // "10086"
+let age = "18".int ?? 0             // 18
+let price = "128.88".decimal        // 128.88
+let isVIP = "1".bool ?? false       // true
+let score = "3.14".double           // 3.14
+let invalid = "12USD".decimal       // nil
+let created = 1735689600000.date(format: .milliseconds) // 2025-01-01 UTC
+```
+
+Use `.string`, `.int`, `.int64`, `.float`, `.double`, `.bool`, `.decimal` or `.date(format:)` on strings, standard integers, Float, Double, Bool, Decimal and NSNumber. Integer conversion rejects fractional values. Use decimal strings for money. Boolean conversion accepts true, false, 1, 0 and the corresponding strings.
 
 ## Unit conversion and BMI
 

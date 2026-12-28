@@ -8,7 +8,8 @@
 
 | 功能 | CryoCore 基础版 | CryoUtility 完整版 |
 | --- | :---: | :---: |
-| `CryoField` 单值转换、原生 `KeyedDecodingContainer` 可选取值和默认值 | 支持 | 支持 |
+| 直接转换单个值，例如 `"18".int`、`10086.string` | 支持 | 支持 |
+| 原生 Decodable 模型按字段转换，支持可选值和默认值 | 支持 | 支持 |
 | String、Int、Int64、Float、Double、Bool、Decimal 类型转换 | 支持 | 支持 |
 | 解析 Date，支持秒、毫秒、ISO 8601 和自定义格式 | 支持 | 支持 |
 | 金额展示、百分比、数字格式化、人民币大写 | — | 支持 |
@@ -54,7 +55,7 @@
 import CryoCore
 
 // 直接解析十进制字符串，格式错误时返回 nil。
-if let price = CryoField("128.88").decimal {
+if let price = "128.88".decimal {
     print(price) // 128.88
 }
 ```
@@ -65,7 +66,7 @@ if let price = CryoField("128.88").decimal {
 import CryoUtility
 
 // 先用内置的 CryoCore 解析，再调用完整版的金额展示方法。
-if let price = CryoField("128.88").decimal {
+if let price = "128.88".decimal {
     print(price.toChineseUppercaseCurrency()) // 壹佰贰拾捌元捌角捌分
 }
 ```
@@ -78,17 +79,24 @@ if let price = CryoField("128.88").decimal {
 
 ## 基础字段转换
 
-以下取值方法两个产品都支持。自定义日期解析默认使用 UTC。下文从「单位换算与 BMI」开始的功能仅完整版提供，完整版日期工具默认使用简体中文、上海时区和公历。
+直接在原值后写目标类型。转换失败返回 `nil`，可用 `??` 指定默认值。两个产品都支持以下写法，完整版只需 `import CryoUtility`。
 
 ```swift
-// 仅使用基础转换时导入 CryoCore。完整工具改用 import CryoUtility。
 import CryoCore
-import Foundation
 
-// 保留十进制精度，非法后缀返回 nil。
-let price = CryoField("128.88").decimal
-let created = CryoField(1735689600000).date(format: .milliseconds) // 2025 年 UTC 元旦
+// 将接口返回的字符串或数字转成模型需要的类型。
+let id = 10086.string               // "10086"
+let age = "18".int ?? 0             // 18
+let price = "128.88".decimal        // 128.88
+let isVIP = "1".bool ?? false       // true
+let score = "3.14".double           // 3.14
+let invalid = "12元".decimal        // nil，拒绝非法后缀
+let created = 1735689600000.date(format: .milliseconds) // 2025 年 UTC 元旦
 ```
+
+文本、整数、Float、Double、Bool、Decimal 和 NSNumber 可直接调用 `.string`、`.int`、`.int64`、`.float`、`.double`、`.bool`、`.decimal` 或 `.date(format:)`。整数转换不截断小数，布尔转换仅接受 true、false、1、0 及对应文本。金额优先用原始十进制字符串。自定义日期解析默认使用 UTC。
+
+从「单位换算与 BMI」开始的工具仅完整版提供，完整版日期工具默认使用简体中文、上海时区和公历。
 
 ### 在 Decodable 中按字段转换
 
