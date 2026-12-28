@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "SwiftUtilityKit",
+    name: "CryoUtility",
     defaultLocalization: "en",
     platforms: [
         .iOS(.v17),
@@ -13,21 +13,24 @@ let package = Package(
         .visionOS(.v1)
     ],
     products: [
+        .library(name: "CryoCore", targets: ["CryoCore"]),
         .library(
-            name: "SwiftUtilityKit",
-            targets: ["SwiftUtilityKit"]
+            name: "CryoUtility",
+            targets: ["CryoUtility"]
         )
     ],
     targets: [
+        .target(name: "CryoCore"),
         .target(
-            name: "SwiftUtilityKit",
+            name: "CryoUtility",
+            dependencies: ["CryoCore"],
             resources: [
                 .process("Resources")
             ]
         ),
         .testTarget(
-            name: "SwiftUtilityKitTests",
-            dependencies: ["SwiftUtilityKit"]
+            name: "CryoUtilityTests",
+            dependencies: ["CryoUtility"]
         )
     ]
 )

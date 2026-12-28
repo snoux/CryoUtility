@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SwiftUtilityKit
+@testable import CryoUtility
 #if canImport(UIKit) && !os(watchOS)
 import UIKit
 #endif

@@ -1,12 +1,12 @@
 import Foundation
 import Testing
-@testable import SwiftUtilityKit
+@testable import CryoUtility
 #if canImport(CoreLocation)
 import CoreLocation
 #endif
 
-@Suite("SwiftUtilityKit Tests")
-struct SwiftUtilityKitTests {
+@Suite("CryoUtility Tests")
+struct CryoUtilityTests {
     @Test("Length conversion")
     func testLengthConversion() {
         let result = 1200.convertLength(from: .meter, to: .kilometer)
@@ -300,8 +300,8 @@ struct SwiftUtilityKitTests {
         #expect(encoded.contains("%20") || encoded.contains("+"))
         #expect(encoded.urlDecoded() == "a b&c=1")
 
-        let b64 = "SwiftUtilityKit".base64Encoded()
-        #expect(b64?.base64Decoded() == "SwiftUtilityKit")
+        let b64 = "CryoUtility".base64Encoded()
+        #expect(b64?.base64Decoded() == "CryoUtility")
     }
 
     @Test("Date common extensions")

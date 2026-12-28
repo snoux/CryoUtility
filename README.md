@@ -1,4 +1,4 @@
-# SwiftUtilityKit
+# CryoUtility
 
 [中文](./README.md) | [English](./README_EN.md) | [自动选择语言（GitHub Pages）](./docs/index.html)
 
@@ -26,14 +26,62 @@ Swift 常用转换工具库。
 
 要求 Swift 6.2+；最低系统版本为 iOS / iPadOS 17、macOS 14、tvOS 17、watchOS 10、visionOS 1。
 
-[GitHub 仓库](https://github.com/snoux/SwiftUtilityKit)
+[GitHub 仓库](https://github.com/snoux/CryoUtility)
 
 ```swift
 // 在代码文件中导入 SDK
-import SwiftUtilityKit
+import CryoUtility
 ```
 
-- 点击观看：[SwiftUtilityKit Demo Video](https://github.com/snoux/SwiftUtilityKit/releases/download/1.0.0/demo.mp4)
+- 点击观看：[CryoUtility Demo Video](https://github.com/snoux/CryoUtility/releases/download/1.0.0/demo.mp4)
+
+## 从 SwiftUtilityKit 2.x 升级
+
+仓库保留历史和旧标签。删除旧依赖 `https://github.com/snoux/SwiftUtilityKit.git` 及旧产品，再添加 `https://github.com/snoux/CryoUtility.git`，选择 3.0.0。将 `import SwiftUtilityKit` 改成 `import CryoUtility`，同名命名空间也改为 CryoUtility。重新解析后锁文件只保留 cryoutility。最低 Swift 6.2，iOS 17、macOS 14、tvOS 17、watchOS 10、visionOS 1。
+
+### 选择产品
+
+完整工具选 CryoUtility，包含 CryoCore。只做字段转换选 CryoCore，无第三方依赖和工具资源。两个产品共用版本。
+
+```swift
+// 仅使用基础转换时导入 CryoCore。完整工具改用 import CryoUtility。
+import CryoCore
+import Foundation
+
+// 保留十进制精度，非法后缀返回 nil。
+let price = CryoField("128.88").decimal
+let created = CryoField(1735689600000).date(format: .milliseconds) // 2025 年 UTC 元旦
+```
+
+### 在 Decodable 中按字段转换
+
+```swift
+// 仅对主动调用的字段转换，自动解码规则不变。
+import Foundation
+import CryoCore
+
+struct Profile: Decodable {
+    let id: String
+    let age: Int
+    let vip: Bool
+    enum CodingKeys: String, CodingKey { case id, age, vip }
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        id = fields.string(.id)
+        age = fields.int(.age, default: -1)
+        vip = fields.bool(.vip, default: true)
+    }
+}
+
+// 预期输出 7 18 false，合法的 0 不会被默认值覆盖。
+let data = Data(#"{"id":7,"age":"18","vip":0}"#.utf8)
+let profile = try JSONDecoder().decode(Profile.self, from: data)
+print(profile.id, profile.age, profile.vip)
+```
+
+容器提供 string、int、int64、float、double、bool、decimal、date 及对应的 IfPresent 方法。缺失、null、类型不符、格式错误或溢出时，IfPresent 返回 nil，普通方法使用 default 或空字符串、0、false、nil。布尔值接受 true、false、1、0 及对应字符串。日期显式指定 .seconds、.milliseconds、.iso8601 或 .custom("yyyy-MM-dd")，自定义格式默认 UTC。
+
+金额建议使用普通十进制字符串，最多 38 位有效数字，不接受指数、空格或非法后缀。JSON 数字已丢失的精度无法恢复。工具库的字符串单位换算也改为先去除首尾空白，再严格校验，旧版可接受的数字前缀可能改为抛出 invalidNumber。
 
 ## 单位换算与 BMI
 
@@ -174,7 +222,7 @@ let bmi = ValueConversion.bmi(weight: 64, height: 160, heightUnit: .centimeter)
 
 ```swift
 import Foundation
-import SwiftUtilityKit
+import CryoUtility
 
 // 人民币元转分 -> 1234
 let fen = try "12.34".convertMoney(from: .major, to: .minor, currency: .cny)
@@ -240,7 +288,7 @@ let yuan = negative.toDecimalYuan() // -0.34
 
 ```swift
 import Foundation
-import SwiftUtilityKit
+import CryoUtility
 
 // 业务层已有 Decimal 金额，单位为元
 let decimalAmount = Decimal(1234) / 100
@@ -554,7 +602,7 @@ let encoded = "a b&c=1".urlEncoded()
 // URL 解码
 let decoded = "a%20b%26c%3D1".urlDecoded()
 // Base64 编码
-let b64 = "SwiftUtilityKit".base64Encoded()
+let b64 = "CryoUtility".base64Encoded()
 // Base64 解码
 let raw = "U3dpZnRVdGlsaXR5S2l0".base64Decoded()
 ```
@@ -728,7 +776,7 @@ let used = DeviceInfo.usedDiskSpaceText
 ### 读取当前机型
 
 ```swift
-import SwiftUtilityKit
+import CryoUtility
 
 // iPhone Duo 上为 "iPhone19,4"
 let identifier = DeviceInfo.modelIdentifier
@@ -758,7 +806,7 @@ let supportedModels = DeviceModel.allCases
 
 ```swift
 import UIKit
-import SwiftUtilityKit
+import CryoUtility
 
 @MainActor
 func printDeviceModel() {
@@ -785,14 +833,14 @@ func printDeviceModel() {
 | `.iPadAir11InchM2` | iPad Air 11-inch (M2) | `iPad14,8` / `iPad14,9` |
 | `.macMini2024` | Mac mini (2024) | `Mac16,10` / `Mac16,11` |
 
-在代码中用 `DeviceModel.allCases` 枚举全部机型，用 `DeviceModel(identifier:)` 查询硬件标识。完整内容见 [机型枚举](Sources/SwiftUtilityKit/DeviceModel.swift) 和 [标识映射表](Sources/SwiftUtilityKit/Resources/AppleDeviceList.txt)。
+在代码中用 `DeviceModel.allCases` 枚举全部机型，用 `DeviceModel(identifier:)` 查询硬件标识。完整内容见 [机型枚举](Sources/CryoUtility/DeviceModel.swift) 和 [标识映射表](Sources/CryoUtility/Resources/AppleDeviceList.txt)。
 
 ### macOS 读取机型
 
 原生 macOS 无需导入 UIKit，调用方式与 iOS 一致：
 
 ```swift
-import SwiftUtilityKit
+import CryoUtility
 
 // "macOS"
 let system = DeviceInfo.systemName
@@ -873,7 +921,7 @@ let isCharging = battery.isCharging
 
 ```swift
 import SwiftUI
-import SwiftUtilityKit
+import CryoUtility
 
 @MainActor
 struct BatteryStatusView: View {
@@ -931,7 +979,7 @@ UIKit 平台上，库内多个监听实例和 `DeviceInfo` 的一次性读取共
 
 ```swift
 import SwiftUI
-import SwiftUtilityKit
+import CryoUtility
 
 @MainActor
 struct NetworkStatusView: View {
@@ -1046,7 +1094,7 @@ struct NetworkStatusView: View {
 - 参考来源：[adamawolf 的 Apple mobile device types](https://gist.github.com/adamawolf/3048717#file-apple_mobile_device_types-txt)
 - 补充参考：[pluwen/apple-device-model-list](https://github.com/pluwen/apple-device-model-list)（当前主要收录移动设备）；Mac 映射依据 [Apple 官方机型识别入口](https://support.apple.com/en-us/102767)所链接的各系列列表整理，具体来源附在资源文件的 Mac 分区。
 - Gist 尚未收录的新机型通过 Xcode 27.2 的 CoreSimulator 设备配置核对；本次 `iPhone19` 系列依据 `profile.plist` 的 `modelIdentifier`、`representedModelIdentifiers` 与设备名称整理。iPhone Duo 商品名称也可见 [Apple 官网](https://www.apple.com/iphone-duo/)。
-- 机型映射独立维护在：`Sources/SwiftUtilityKit/Resources/AppleDeviceList.txt`
+- 机型映射独立维护在：`Sources/CryoUtility/Resources/AppleDeviceList.txt`
 - 文件格式为 `identifier|name|case`，每行一条，`#` 开头为注释。`case` 对应 `DeviceModel` 的枚举成员。同款新增硬件标识时复用已有成员，新商品机型需同时添加成员和映射。
 
 ## 错误与本地化
@@ -1072,7 +1120,7 @@ struct NetworkStatusView: View {
 
 ```swift
 import Foundation
-import SwiftUtilityKit
+import CryoUtility
 
 do {
     // 模拟表单收到无法解析的输入
@@ -1104,7 +1152,7 @@ SDK 按系统首选语言顺序选择基础文案，未匹配时使用美式英�
 
 ```swift
 import Foundation
-import SwiftUtilityKit
+import CryoUtility
 
 let unitName = LengthUnit.meter.localizedName()
 let britishName = LengthUnit.meter.localizedName(locale: Locale(identifier: "en_GB"))

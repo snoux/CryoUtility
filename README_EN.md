@@ -1,4 +1,6 @@
-# SwiftUtilityKit
+# CryoUtility
+
+Upgrade from 2.x by replacing the SwiftUtilityKit dependency and import with CryoUtility 3.0.0. Select CryoCore alone for lightweight field conversion. See the [migration examples](./README.md).
 
 [中文](./README.md) | [English](./README_EN.md) | [Auto Language (GitHub Pages)](./docs/index.html)
 
@@ -26,14 +28,14 @@ Description: Add the SDK via Swift Package Manager.
 
 Requires Swift 6.2+ and iOS / iPadOS 17, macOS 14, tvOS 17, watchOS 10, or visionOS 1 and later.
 
-[GitHub repository](https://github.com/snoux/SwiftUtilityKit)
+[GitHub repository](https://github.com/snoux/CryoUtility)
 
 ```swift
 // Import SDK in source file
-import SwiftUtilityKit
+import CryoUtility
 ```
 
-- Watch here: [SwiftUtilityKit Demo Video](https://github.com/snoux/SwiftUtilityKit/releases/download/1.0.0/demo.mp4)
+- Watch here: [CryoUtility Demo Video](https://github.com/snoux/CryoUtility/releases/download/1.0.0/demo.mp4)
 
 ## Unit conversion and BMI
 
@@ -174,7 +176,7 @@ let bmi = ValueConversion.bmi(weight: 64, height: 160, heightUnit: .centimeter)
 
 ```swift
 import Foundation
-import SwiftUtilityKit
+import CryoUtility
 
 // CNY yuan -> fen = 1234
 let fen = try "12.34".convertMoney(from: .major, to: .minor, currency: .cny)
@@ -240,7 +242,7 @@ In the first three rows, `amount` can be a `String`, `Decimal`, integer, or floa
 
 ```swift
 import Foundation
-import SwiftUtilityKit
+import CryoUtility
 
 // Start with a Decimal amount in yuan
 let decimalAmount = Decimal(1234) / 100
@@ -522,7 +524,7 @@ let encoded = "a b&c=1".urlEncoded()
 // URL decode
 let decoded = "a%20b%26c%3D1".urlDecoded()
 // Base64 encode
-let b64 = "SwiftUtilityKit".base64Encoded()
+let b64 = "CryoUtility".base64Encoded()
 // Base64 decode
 let raw = "U3dpZnRVdGlsaXR5S2l0".base64Decoded()
 ```
@@ -692,7 +694,7 @@ let used = DeviceInfo.usedDiskSpaceText
 ### Read the current model
 
 ```swift
-import SwiftUtilityKit
+import CryoUtility
 
 // "iPhone19,4" on iPhone Duo
 let identifier = DeviceInfo.modelIdentifier
@@ -722,7 +724,7 @@ The equivalent UIKit extensions are also available:
 
 ```swift
 import UIKit
-import SwiftUtilityKit
+import CryoUtility
 
 @MainActor
 func printDeviceModel() {
@@ -749,14 +751,14 @@ func printDeviceModel() {
 | `.iPadAir11InchM2` | iPad Air 11-inch (M2) | `iPad14,8` / `iPad14,9` |
 | `.macMini2024` | Mac mini (2024) | `Mac16,10` / `Mac16,11` |
 
-Use `DeviceModel.allCases` to enumerate models and `DeviceModel(identifier:)` to look up hardware identifiers. See the [model enum](Sources/SwiftUtilityKit/DeviceModel.swift) and [identifier map](Sources/SwiftUtilityKit/Resources/AppleDeviceList.txt) for the full lists.
+Use `DeviceModel.allCases` to enumerate models and `DeviceModel(identifier:)` to look up hardware identifiers. See the [model enum](Sources/CryoUtility/DeviceModel.swift) and [identifier map](Sources/CryoUtility/Resources/AppleDeviceList.txt) for the full lists.
 
 ### Read Mac models
 
 Native macOS uses the same API without importing UIKit:
 
 ```swift
-import SwiftUtilityKit
+import CryoUtility
 
 // "macOS"
 let system = DeviceInfo.systemName
@@ -837,7 +839,7 @@ Without an internal battery, level and connection information are `nil`. macOS r
 
 ```swift
 import SwiftUI
-import SwiftUtilityKit
+import CryoUtility
 
 @MainActor
 struct BatteryStatusView: View {
@@ -895,7 +897,7 @@ On UIKit platforms, multiple monitors and one-shot `DeviceInfo` reads share the 
 
 ```swift
 import SwiftUI
-import SwiftUtilityKit
+import CryoUtility
 
 @MainActor
 struct NetworkStatusView: View {
@@ -1009,7 +1011,7 @@ Native macOS supports the battery properties below. The screen properties requir
 
 - Source for mobile mappings: [adamawolf's Apple mobile device types](https://gist.github.com/adamawolf/3048717#file-apple_mobile_device_types-txt)
 - Additional reference: [pluwen/apple-device-model-list](https://github.com/pluwen/apple-device-model-list), currently focused on mobile devices. Mac mappings use the family lists linked from [Apple's Mac identification guide](https://support.apple.com/en-us/102767); per-family sources are recorded in the resource's Mac section.
-- Device mapping file: `Sources/SwiftUtilityKit/Resources/AppleDeviceList.txt`
+- Device mapping file: `Sources/CryoUtility/Resources/AppleDeviceList.txt`
 - Use `identifier|name|case`, one record per line, with `#` for comments. Reuse the existing `DeviceModel` case for new variants and add a case for each new product model.
 - If no mapping is found, SDK falls back to raw model identifier
 
@@ -1038,7 +1040,7 @@ Throwing conversion APIs pass failures back to the caller, which can display a m
 
 ```swift
 import Foundation
-import SwiftUtilityKit
+import CryoUtility
 
 do {
     // Simulate invalid input from a form
@@ -1070,7 +1072,7 @@ SDK display text selects the first supported language in the system preference l
 
 ```swift
 import Foundation
-import SwiftUtilityKit
+import CryoUtility
 
 let unitName = LengthUnit.meter.localizedName()
 let britishName = LengthUnit.meter.localizedName(locale: Locale(identifier: "en_GB"))

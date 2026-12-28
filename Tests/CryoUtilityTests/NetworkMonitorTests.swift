@@ -3,7 +3,7 @@ import Dispatch
 import Network
 import Observation
 import Testing
-@testable import SwiftUtilityKit
+@testable import CryoUtility
 
 @MainActor
 @Suite("Network monitoring")

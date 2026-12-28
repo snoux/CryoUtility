@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SwiftUtilityKit
+@testable import CryoUtility
 
 @Suite("App information")
 struct AppInfoTests {

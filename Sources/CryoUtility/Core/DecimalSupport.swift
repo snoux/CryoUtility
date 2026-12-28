@@ -1,4 +1,5 @@
 import Foundation
+import CryoCore
 
 /// 具备“到基准单位系数”的单位协议。
 protocol FactorUnit {
@@ -34,11 +35,8 @@ enum DecimalParser {
             throw ConversionError.invalidNumber(text)
         }
 
-        let number = NSDecimalNumber(string: trimmed)
-        guard number != .notANumber else {
-            throw ConversionError.invalidNumber(text)
-        }
-        return number.decimalValue
+        guard let number = CryoField(trimmed).decimal else { throw ConversionError.invalidNumber(text) }
+        return number
     }
 }
 

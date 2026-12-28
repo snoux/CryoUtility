@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SwiftUtilityKit
+@testable import CryoUtility
 
 struct MeasurementConversionTests {
     @Test("Chinese land units and cubic units convert through the public extensions")

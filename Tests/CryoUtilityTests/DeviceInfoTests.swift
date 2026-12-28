@@ -1,5 +1,5 @@
 import Testing
-@testable import SwiftUtilityKit
+@testable import CryoUtility
 
 #if os(macOS) || (canImport(UIKit) && !os(watchOS))
 @Suite("Device model lookup")

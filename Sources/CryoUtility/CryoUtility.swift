@@ -1,7 +1,8 @@
+@_exported import CryoCore
 import Foundation
 
-/// SwiftUtilityKit 命名空间。
-public enum SwiftUtilityKit {}
+/// CryoUtility 命名空间。
+public enum CryoUtility {}
 
 /// RGBA 颜色结构。
 public struct ColorRGBA: Equatable, Sendable {

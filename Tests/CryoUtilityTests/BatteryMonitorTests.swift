@@ -3,7 +3,7 @@ import Dispatch
 import Foundation
 import Observation
 import Testing
-@testable import SwiftUtilityKit
+@testable import CryoUtility
 #if canImport(UIKit) && (os(iOS) || os(visionOS))
 import UIKit
 #endif

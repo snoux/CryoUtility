@@ -10,7 +10,7 @@ for strings in "$generated"/*.lproj/Localizable.strings; do
     plutil -lint "$strings" >/dev/null
 done
 
-destination="$root/Sources/SwiftUtilityKit/Resources/Localization"
+destination="$root/Sources/CryoUtility/Resources/Localization"
 if [ "${1:-}" = "--check" ]; then
     diff -ru "$destination" "$generated"
 else

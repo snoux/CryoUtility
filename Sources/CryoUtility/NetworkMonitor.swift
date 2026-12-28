@@ -166,7 +166,7 @@ protocol NetworkPathMonitoring: AnyObject {
 @MainActor
 private final class SystemNetworkPathMonitor: NetworkPathMonitoring {
     private let monitor = NWPathMonitor()
-    private let queue = DispatchQueue(label: "SwiftUtilityKit.NetworkMonitor")
+    private let queue = DispatchQueue(label: "CryoUtility.NetworkMonitor")
 
     func start(handler: @escaping @Sendable (NetworkSnapshot) -> Void) {
         monitor.pathUpdateHandler = { path in

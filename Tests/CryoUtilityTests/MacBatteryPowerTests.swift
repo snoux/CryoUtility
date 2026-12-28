@@ -2,7 +2,7 @@
 import Foundation
 import IOKit.ps
 import Testing
-@testable import SwiftUtilityKit
+@testable import CryoUtility
 
 struct MacBatteryPowerTests {
     @Test("Internal battery capacity and power source are sampled independently")
