@@ -4,9 +4,23 @@ Upgrade from 2.x by replacing the SwiftUtilityKit dependency and import with Cry
 
 [中文](./README.md) | [English](./README_EN.md) | [Auto Language (GitHub Pages)](./docs/index.html)
 
-A Swift utility toolkit for daily conversions.
-- Default date context: `zh_CN + Asia/Shanghai + Gregorian`
-- Covers units, date/time, money, percentage, colors, string validation/formatting, device diagnostics and app info, network and battery monitoring
+## Choose a product
+
+Both products ship in one Swift package and share a version. Select **CryoCore** for model decoding alone. **CryoUtility** includes and re-exports CryoCore, so you only need one product and one import.
+
+| Feature | CryoCore | CryoUtility |
+| --- | --- | --- |
+| CryoField and KeyedDecodingContainer helpers with optional results or defaults | Yes | Yes |
+| String, Int, Int64, Float, Double, Bool and Decimal conversion | Yes | Yes |
+| Date parsing from Unix seconds, milliseconds, ISO 8601 or custom formats | Yes | Yes |
+| Money, percentages, number formatting and Chinese uppercase amounts | No | Yes |
+| Date formatting, arithmetic, comparison and ranges | No | Yes |
+| Unit conversion, BMI, string validation, masking and formatting | No | Yes |
+| Color conversion and coordinate parsing, validation and formatting | No | Yes |
+| App and device info, diagnostics, battery and network monitoring | No | Yes, platform dependent |
+| Device model data and localized error resources | No | Yes |
+
+Neither product requires third-party packages. Versions of CryoRequest that depend on CryoCore also provide SwiftyJSON accessors such as `json.int("age")`. Add CryoUtility only for the extra tools.
 
 ## Contents
 
@@ -24,15 +38,34 @@ A Swift utility toolkit for daily conversions.
 
 ## Installation
 
-Description: Add the SDK via Swift Package Manager.
+In Xcode, add `https://github.com/snoux/CryoUtility.git` via Swift Package Manager. Select CryoCore and use `import CryoCore` for decoding alone. From the unit conversion section onward, the examples require CryoUtility. Its date utilities use zh_CN, Asia/Shanghai and the Gregorian calendar by default. Custom date parsing in CryoCore defaults to UTC.
 
 Requires Swift 6.2+ and iOS / iPadOS 17, macOS 14, tvOS 17, watchOS 10, or visionOS 1 and later.
 
 [GitHub repository](https://github.com/snoux/CryoUtility)
 
+### One amount, two use cases
+
+**CryoCore** parses the amount for a model.
+
 ```swift
-// Import SDK in source file
+import CryoCore
+
+// Parse a decimal string. Invalid input returns nil.
+if let price = CryoField("128.88").decimal {
+    print(price) // 128.88
+}
+```
+
+**CryoUtility** includes the same parser and can format the amount in Chinese. Only one import is needed.
+
+```swift
 import CryoUtility
+
+// Parse with the included CryoCore helpers, then format for display.
+if let price = CryoField("128.88").decimal {
+    print(price.toChineseUppercaseCurrency()) // 壹佰贰拾捌元捌角捌分
+}
 ```
 
 - Watch here: [CryoUtility Demo Video](https://github.com/snoux/CryoUtility/releases/download/1.0.0/demo.mp4)

@@ -2,13 +2,31 @@
 
 [中文](./README.md) | [English](./README_EN.md) | [自动选择语言（GitHub Pages）](./docs/index.html)
 
-Swift 常用转换工具库。
-- 默认日期上下文：`zh_CN + Asia/Shanghai + Gregorian`
-- 覆盖：单位换算、日期时间、金额、百分比、颜色、字符串校验与格式化、设备诊断与应用信息、网络和电池状态监听
+## 选择产品
+
+只需要在模型中转换字段类型，选 **CryoCore**。还需要金额展示、日期运算或其他工具，选 **CryoUtility**。完整版包含并导出 CryoCore，两个产品共用版本，只需选一个。
+
+| 功能 | CryoCore 基础版 | CryoUtility 完整版 |
+| --- | :---: | :---: |
+| `CryoField` 单值转换、原生 `KeyedDecodingContainer` 可选取值和默认值 | 支持 | 支持 |
+| String、Int、Int64、Float、Double、Bool、Decimal 类型转换 | 支持 | 支持 |
+| 解析 Date，支持秒、毫秒、ISO 8601 和自定义格式 | 支持 | 支持 |
+| 金额展示、百分比、数字格式化、人民币大写 | — | 支持 |
+| 日期格式化、加减、比较和区间计算 | — | 支持 |
+| 长度、重量、面积、体积、温度、速度、时长换算与 BMI | — | 支持 |
+| 字符串校验、脱敏、编码与格式化 | — | 支持 |
+| 颜色转换、经纬度文本解析、校验和格式化 | — | 支持 |
+| App 与设备信息、诊断快照、电池和网络状态监听 | — | 支持，部分功能受平台限制 |
+| 设备机型数据和多语言错误资源 | — | 包含 |
+
+例如，把 `"128.88"` 转成 `Decimal` 用 CryoCore 就够了。要把金额显示为人民币大写，选 CryoUtility。
+
+两个产品都没有第三方依赖。已接入 CryoRequest 且它依赖 CryoCore 时，模型取值无需另加产品。SwiftyJSON 的 `json.int("age")` 等扩展由 CryoRequest 提供，单独安装工具库不会获得这些方法。
 
 ## 功能导航
 
 - [安装](#安装)
+- [基础字段转换](#基础字段转换) · [在 Decodable 中按字段转换](#在-decodable-中按字段转换)
 - [单位换算与 BMI](#单位换算与-bmi)
 - [金额与数字格式](#金额与数字格式)
 - [日期与时间](#日期与时间)
@@ -22,15 +40,34 @@ Swift 常用转换工具库。
 
 ## 安装
 
-说明：通过 Swift Package Manager 引入 SDK。
+在 Xcode 的 **File → Add Package Dependencies** 输入 `https://github.com/snoux/CryoUtility.git`，将选定产品添加到 App target。基础版使用 `import CryoCore`，完整版使用 `import CryoUtility`。
 
 要求 Swift 6.2+；最低系统版本为 iOS / iPadOS 17、macOS 14、tvOS 17、watchOS 10、visionOS 1。
 
 [GitHub 仓库](https://github.com/snoux/CryoUtility)
 
+### 同一笔金额，两种用法
+
+**CryoCore** 适合只需读取原始金额的模型。
+
 ```swift
-// 在代码文件中导入 SDK
+import CryoCore
+
+// 直接解析十进制字符串，格式错误时返回 nil。
+if let price = CryoField("128.88").decimal {
+    print(price) // 128.88
+}
+```
+
+**CryoUtility** 可以继续将金额转成中文大写。只需导入完整版。
+
+```swift
 import CryoUtility
+
+// 先用内置的 CryoCore 解析，再调用完整版的金额展示方法。
+if let price = CryoField("128.88").decimal {
+    print(price.toChineseUppercaseCurrency()) // 壹佰贰拾捌元捌角捌分
+}
 ```
 
 - 点击观看：[CryoUtility Demo Video](https://github.com/snoux/CryoUtility/releases/download/1.0.0/demo.mp4)
@@ -39,9 +76,9 @@ import CryoUtility
 
 仓库保留历史和旧标签。删除旧依赖 `https://github.com/snoux/SwiftUtilityKit.git` 及旧产品，再添加 `https://github.com/snoux/CryoUtility.git`，选择 3.0.0。将 `import SwiftUtilityKit` 改成 `import CryoUtility`，同名命名空间也改为 CryoUtility。重新解析后锁文件只保留 cryoutility。最低 Swift 6.2，iOS 17、macOS 14、tvOS 17、watchOS 10、visionOS 1。
 
-### 选择产品
+## 基础字段转换
 
-完整工具选 CryoUtility，包含 CryoCore。只做字段转换选 CryoCore，无第三方依赖和工具资源。两个产品共用版本。
+以下取值方法两个产品都支持。自定义日期解析默认使用 UTC。下文从「单位换算与 BMI」开始的功能仅完整版提供，完整版日期工具默认使用简体中文、上海时区和公历。
 
 ```swift
 // 仅使用基础转换时导入 CryoCore。完整工具改用 import CryoUtility。
