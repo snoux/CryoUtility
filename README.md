@@ -6,7 +6,7 @@
 
 ## 转换第一个值
 
-在 Xcode 选择 **File → Add Package Dependencies**，输入 `https://github.com/snoux/CryoUtility.git`，选择 Exact Version [3.0.0](https://github.com/snoux/CryoUtility/releases/tag/3.0.0)，将 **CryoCore** 加入 App target。需要完整版时选择 **CryoUtility**，将下方导入改为 `import CryoUtility`。
+在 Xcode 选择 **File → Add Package Dependencies**，输入 `https://github.com/snoux/CryoUtility.git`，选择 Exact Version [3.0.1](https://github.com/snoux/CryoUtility/releases/tag/3.0.1)，将 **CryoCore** 加入 App target。需要完整版时选择 **CryoUtility**，将下方导入改为 `import CryoUtility`。
 
 ```swift
 import CryoCore
@@ -19,9 +19,9 @@ print("18px".int ?? -1)   // -1
 
 找不到模块时，检查 target 是否关联了对应产品。日期偏差过大时，检查时间戳单位是秒还是毫秒。金额返回 nil 时，使用 `"12.50"` 这样的普通十进制文本，去掉货币后缀。
 
-**本地开发版，尚未发布**
+**3.0.1 修复**
 
-ISO 8601 字段会拒绝不存在的日期和尾随文本。完整版换算直接使用 Float 的十进制表示，避免先转 Double 引入额外小数位。这些修复未包含在 3.0.0 中。
+ISO 8601 解析会拒绝不存在的日期和尾随文本。完整版直接按 `Float` 的十进制表示换算，避免先转为 `Double` 带来额外小数位。
 
 如果此前已锁定 3.0.0，请核对解析后的提交以 `96904dc` 开头。遇到指纹不匹配时先核实仓库和标签来源。
 
@@ -97,7 +97,7 @@ if let price = "128.88".decimal {
 
 ## 从 SwiftUtilityKit 2.x 升级
 
-仓库保留历史和旧标签。删除旧依赖 `https://github.com/snoux/SwiftUtilityKit.git` 及旧产品，再添加 `https://github.com/snoux/CryoUtility.git`，选择 3.0.0。将 `import SwiftUtilityKit` 改成 `import CryoUtility`，同名命名空间也改为 CryoUtility。重新解析后锁文件只保留 cryoutility。最低 Swift 6.2，iOS 17、macOS 14、tvOS 17、watchOS 10、visionOS 1。
+仓库保留历史和旧标签。删除旧依赖 `https://github.com/snoux/SwiftUtilityKit.git` 及旧产品，再添加 `https://github.com/snoux/CryoUtility.git`，选择 3.0.1。将 `import SwiftUtilityKit` 改成 `import CryoUtility`，同名命名空间也改为 CryoUtility。重新解析后锁文件只保留 cryoutility。最低 Swift 6.2，iOS 17、macOS 14、tvOS 17、watchOS 10、visionOS 1。
 
 ## 基础字段转换
 

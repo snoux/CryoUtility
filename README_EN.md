@@ -6,7 +6,7 @@
 
 ## Convert your first value
 
-In Xcode choose **File → Add Package Dependencies**, enter `https://github.com/snoux/CryoUtility.git`, select Exact Version [3.0.0](https://github.com/snoux/CryoUtility/releases/tag/3.0.0) and add **CryoCore** to the app target. For the full toolkit select **CryoUtility** and change the import below.
+In Xcode choose **File → Add Package Dependencies**, enter `https://github.com/snoux/CryoUtility.git`, select Exact Version [3.0.1](https://github.com/snoux/CryoUtility/releases/tag/3.0.1) and add **CryoCore** to the app target. For the full toolkit select **CryoUtility** and change the import below.
 
 ```swift
 import CryoCore
@@ -19,9 +19,9 @@ print("18px".int ?? -1)   // -1
 
 If the module is missing, check which product is linked to the target. For incorrect dates, check seconds versus milliseconds. For a nil amount, use plain decimal text such as `"12.50"` without a currency suffix.
 
-**Unreleased changes**
+**Fixes in 3.0.1**
 
-The local development version rejects invalid calendar dates and trailing text in ISO 8601 fields. Full toolkit conversions use the original Float spelling to avoid extra digits from widening to Double. These fixes are absent from 3.0.0.
+ISO 8601 parsing rejects invalid calendar dates and trailing text. The full toolkit converts the decimal representation of a `Float` directly to avoid extra digits from widening it to a `Double`.
 
 **Migrating from 2.x**
 
