@@ -1,38 +1,38 @@
 import Foundation
 
-/// 重量单位（以千克 `kilogram` 为基准单位）。
+/// 重量单位（以千克 `kilogram` 为基准单位）。 Weight units based on kilograms.
 public enum WeightUnit: String, CaseIterable {
-    /// 微克（μg）
+    /// 微克（μg） Microgram.
     case microgram
-    /// 毫克（mg）
+    /// 毫克（mg） Milligram.
     case milligram
-    /// 克（g）
+    /// 克（g） Gram.
     case gram
-    /// 千克（kg）
+    /// 千克（kg） Kilogram.
     case kilogram
-    /// 吨（t）
+    /// 吨（t） Metric ton.
     case ton
-    /// 盎司（oz）
+    /// 盎司（oz） Ounce.
     case ounce
-    /// 磅（lb）
+    /// 磅（lb） Pound.
     case pound
-    /// 英石（st）
+    /// 英石（st） Stone.
     case stone
-    /// 斤（市制）
+    /// 斤（市制） Chinese jin.
     case jin
-    /// 两（市制）
+    /// 两（市制） Chinese liang.
     case liang
-    /// 钱（市制）
+    /// 钱（市制） Chinese qian.
     case qian
-    /// 担（市制，1 担 = 100 斤）
+    /// 担（市制，1 担 = 100 斤） Chinese dan, equal to 100 jin.
     case dan
 }
 
 public extension WeightUnit {
-    /// 获取单位的本地化名称。
+    /// 获取单位的本地化名称。 Look up the localized unit name.
     ///
-    /// - Parameter locale: 传入 nil 时使用系统首选语言。
-    /// - Returns: 本地化后的单位名称。
+    /// - Parameter locale: 传入 nil 时使用系统首选语言。 Use system preferences when nil.
+    /// - Returns: 本地化后的单位名称。 Localized unit name.
     /// - Example: `WeightUnit.kilogram.localizedName()`
     func localizedName(locale: Locale? = nil) -> String {
         SDKLocalization(locale: locale).text("unit.weight.\(rawValue)")

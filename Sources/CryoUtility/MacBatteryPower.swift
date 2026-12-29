@@ -91,7 +91,7 @@ final class MacBatteryPowerObservation {
     }
 
     isolated deinit {
-        // Invalidate on the same run loop's actor before releasing the callback context.
+        // Invalidate on the same run loop's actor before releasing the callback context. 释放回调上下文前在原运行循环注销。
         withExtendedLifetime(callback) {
             CFRunLoopSourceInvalidate(source)
         }

@@ -69,20 +69,20 @@
 <body>
   <main class="card">
     <h1>CryoUtility</h1>
-    <p id="desc">Redirecting by your browser language...</p>
+    <p id="desc">正在按浏览器语言跳转。 Redirecting by browser language…</p>
     <div class="actions">
-      <a class="btn primary" href="../README.md">中文文档</a>
-      <a class="btn" href="../README_EN.md">English Docs</a>
+      <a class="btn primary" href="https://github.com/snoux/CryoUtility/blob/main/README.md">中文文档</a>
+      <a class="btn" href="https://github.com/snoux/CryoUtility/blob/main/README_EN.md">English Docs</a>
     </div>
     <div class="tip">
-      For automatic language switching on GitHub Pages, publish this <code>docs/</code> folder.
+      未自动跳转时请选择语言。 Choose a language if redirection fails.
     </div>
   </main>
 
   <script>
     (function () {
       var lang = (navigator.language || navigator.userLanguage || "").toLowerCase();
-      var target = lang.indexOf("zh") === 0 ? "../README.md" : "../README_EN.md";
+      var target = lang.indexOf("zh") === 0 ? "https://github.com/snoux/CryoUtility/blob/main/README.md" : "https://github.com/snoux/CryoUtility/blob/main/README_EN.md";
       window.location.replace(target);
     })();
   </script>

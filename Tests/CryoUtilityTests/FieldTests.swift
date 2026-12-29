@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import CryoUtility
 
-/// 两个产品共用的标量和日期边界。
+/// 两个产品共用的标量和日期边界。 Scalar and date limits apply to both products.
 @Test func fieldLimits() throws {
     #expect("12345678901234567890.123456789012345678".decimal?.description == "12345678901234567890.123456789012345678")
     for text in ["12x", "NaN", "", String(repeating: "9", count: 39), "1e4", " 12"] {
@@ -22,7 +22,7 @@ import CryoUtility
     #expect("2026-02-31".date(format: .custom("yyyy-MM-dd")) == nil)
 }
 
-/// 使用者只导入完整版也能直接使用基础转换，NSNumber 与布尔值区分处理。
+/// 使用者只导入完整版也能直接使用基础转换，NSNumber 与布尔值区分处理。 Importing CryoUtility alone exposes core conversions and preserves the distinction between boxed numbers and booleans.
 @Test func directScalarConversions() {
     #expect("18".int == 18)
     #expect(10086.string == "10086")
@@ -46,7 +46,7 @@ import CryoUtility
     #expect(5.5.int == nil)
 }
 
-/// 原生解码复用单值规则，缺失、null 和容器不会变成合法标量。
+/// 原生解码复用单值规则，缺失、null 和容器不会变成合法标量。 Native decoding follows scalar rules. Missing keys, nulls and containers yield no scalar value.
 @Test func nativeContainerConversions() throws {
     struct Profile: Decodable {
         enum Key: String, CodingKey { case id, age, amount, flag, timestamp, empty, invalid, absent, list, nested, ratio, large }
@@ -74,4 +74,34 @@ import CryoUtility
      "ratio":1.5,"large":9223372036854775807}
     """.utf8)
     _ = try JSONDecoder().decode(Profile.self, from: data)
+}
+
+@Test func floatDecimalPrecision() throws {
+    let cents = try Float(0.1).convertMoney(from: .major, to: .minor)
+    #expect(cents == 10)
+    #expect(Float(0.1).ratioToPercent() == 10)
+    #expect(Float(0.1).convertLength(from: .meter, to: .centimeter) == 10)
+    #expect(Float(0.1).convertTimestamp(from: .second, to: .millisecond) == 100)
+}
+
+@Test func strictDateFields() throws {
+    let bad = "2024-02-29T12:00:00Zextra"
+    #expect(bad.date(format: .iso8601) == nil)
+    #expect("2024-02-30T12:00:00Z".date(format: .iso8601) == nil)
+    let leapDay = try #require("2024-02-29T12:00:00.125+08:00".date(format: .iso8601))
+    #expect(leapDay == "2024-02-29T04:00:00.125Z".date(format: .iso8601))
+    #expect("2023-02-29T12:00:00Z".date(format: .iso8601) == nil)
+    #expect("2024-01-01T24:01:00Z".date(format: .iso8601) == nil)
+    struct Payload: Decodable {
+        enum Key: CodingKey { case date, amount, id }
+        init(from decoder: Decoder) throws {
+            let fields = try decoder.container(keyedBy: Key.self)
+            #expect(fields.date(.date, format: .iso8601, default: .distantPast) == .distantPast)
+            #expect(fields.decimalIfPresent(.amount) == nil)
+            #expect(fields.int64IfPresent(.id) == nil)
+        }
+    }
+    _ = try JSONDecoder().decode(Payload.self, from: Data("""
+    {"date":"\(bad)","amount":"1.23x","id":9223372036854775808}
+    """.utf8))
 }

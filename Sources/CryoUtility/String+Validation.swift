@@ -5,24 +5,24 @@ import Darwin
 import Glibc
 #endif
 
-/// 字符串校验与格式化扩展。
+/// 字符串校验与格式化扩展。 Validate and format text.
 public extension String {
-    /// 是否为中国大陆手机号（11 位，1[3-9] 开头）。
+    /// 是否为中国大陆手机号（11 位，1[3-9] 开头）。 Eleven-digit mainland Chinese mobile number starting with 13 through 19.
     var isValidChineseMobile: Bool {
         matchRegex("^1[3-9]\\d{9}$")
     }
 
-    /// 是否为 URL（http/https/ftp）。
+    /// 是否为 URL（http/https/ftp）。 HTTP, HTTPS or FTP URL.
     var isValidURL: Bool {
         matchRegex("^(https?|ftp)://[A-Za-z0-9.-]+(?::\\d{1,5})?(?:/[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)?$")
     }
 
-    /// 是否为邮箱地址。
+    /// 是否为邮箱地址。 Valid email syntax.
     var isValidEmail: Bool {
         matchRegex("^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     }
 
-    /// 是否为 IPv6 地址。
+    /// 是否为 IPv6 地址。 Valid IPv6 address.
     var isValidIPv6: Bool {
         let text = trimmed()
         guard !text.isEmpty else { return false }
@@ -30,7 +30,7 @@ public extension String {
         return text.withCString { inet_pton(AF_INET6, $0, &addr) } == 1
     }
 
-    /// 是否为银行卡号（12~19 位数字，且通过 Luhn 校验）。
+    /// 是否为银行卡号（12~19 位数字，且通过 Luhn 校验）。 Card number with 12 to 19 digits and a valid Luhn checksum.
     var isValidBankCardNumber: Bool {
         let digits = digitsOnly()
         guard (12...19).contains(digits.count), digits.count == trimmed().count else {
@@ -39,14 +39,14 @@ public extension String {
         return Self.luhnCheck(digits)
     }
 
-    /// 是否为中国身份证号（18 位，含校验码）。
+    /// 是否为中国身份证号（18 位，含校验码）。 Chinese identity number with 18 characters and checksum.
     var isValidChineseIDCard: Bool {
         let text = trimmed().uppercased()
         guard text.matchRegex("^[1-9]\\d{5}(19\\d{2}|20[0-2]\\d)((0[1-9])|(1[0-2]))((0[1-9])|([12]\\d)|(3[01]))\\d{3}[0-9X]$") else {
             return false
         }
 
-        // 出生日期有效性校验
+        // 出生日期有效性校验 Validate the birth date.
         let birth = String(text.dropFirst(6).prefix(8))
         let formatter = DateFormatter()
         formatter.locale = DateKit.defaultContext.locale
@@ -71,10 +71,10 @@ public extension String {
         return chars[17] == expected
     }
 
-    /// 银行卡号格式化为 `XXXX-XXXX-XXXX-XXXX...`。
+    /// 银行卡号格式化为 `XXXX-XXXX-XXXX-XXXX...`。 Group card digits into blocks of four.
     ///
-    /// - Parameter separator: 分隔符，默认 `-`。
-    /// - Returns: 格式化后的字符串。
+    /// - Parameter separator: 分隔符，默认 `-`。 Delimiter, default hyphen.
+    /// - Returns: 格式化后的字符串。 Formatted text.
     func formattedBankCardNumber(separator: String = "-") -> String {
         let digits = digitsOnly()
         guard !digits.isEmpty else { return "" }
@@ -89,10 +89,10 @@ public extension String {
         return groups.joined(separator: separator)
     }
 
-    /// 中国手机号格式化为 `XXX-XXXX-XXXX`。
+    /// 中国手机号格式化为 `XXX-XXXX-XXXX`。 Group a Chinese mobile number into 3, 4 and 4 digits.
     ///
-    /// - Parameter separator: 分隔符，默认 `-`。
-    /// - Returns: 格式化后的手机号字符串。
+    /// - Parameter separator: 分隔符，默认 `-`。 Delimiter, default hyphen.
+    /// - Returns: 格式化后的手机号字符串。 Formatted phone number.
     func formattedChineseMobile(separator: String = "-") -> String {
         let digits = digitsOnly()
         guard digits.count == 11 else { return self }
@@ -103,10 +103,10 @@ public extension String {
         return "\(part1)\(separator)\(part2)\(separator)\(part3)"
     }
 
-    /// 中国手机号格式化为 `XXX****XXXX`。
+    /// 中国手机号格式化为 `XXX****XXXX`。 Mask the middle four digits of a Chinese mobile number.
     ///
-    /// - Parameter mask: 掩码文本，默认 `****`。
-    /// - Returns: 脱敏后的手机号字符串。
+    /// - Parameter mask: 掩码文本，默认 `****`。 Replacement text, default ****.
+    /// - Returns: 脱敏后的手机号字符串。 Masked phone number.
     func maskedChineseMobile(mask: String = "****") -> String {
         let digits = digitsOnly()
         guard digits.count == 11 else { return self }
@@ -116,10 +116,10 @@ public extension String {
         return "\(head)\(mask)\(tail)"
     }
 
-    /// 身份证号脱敏（默认 `前6 + **** + 后4`）。
+    /// 身份证号脱敏（默认 `前6 + **** + 后4`）。 Mask an identity number, keeping six leading and four trailing characters.
     ///
-    /// - Parameter mask: 掩码文本，默认 `****`。
-    /// - Returns: 脱敏后的身份证号字符串。
+    /// - Parameter mask: 掩码文本，默认 `****`。 Replacement text, default ****.
+    /// - Returns: 脱敏后的身份证号字符串。 Masked identity number.
     func maskedChineseIDCard(mask: String = "****") -> String {
         let text = trimmed()
         guard text.count >= 10 else { return self }
@@ -128,20 +128,20 @@ public extension String {
         return "\(start)\(mask)\(end)"
     }
 
-    /// 正则全匹配（默认忽略大小写）。
+    /// 正则全匹配（默认忽略大小写）。 Match the entire input, ignoring case by default.
     ///
-    /// - Parameter pattern: 正则表达式。
-    /// - Returns: 是否全匹配成功。
+    /// - Parameter pattern: 正则表达式。 Regular expression.
+    /// - Returns: 是否全匹配成功。 True for a full match.
     private func matchRegex(_ pattern: String) -> Bool {
         matchRegex(pattern, options: [.caseInsensitive])
     }
 
-    /// 正则全匹配。
+    /// 正则全匹配。 Match the entire input against a regex.
     ///
     /// - Parameters:
-    ///   - pattern: 正则表达式。
-    ///   - options: 正则选项。
-    /// - Returns: 是否全匹配成功。
+    ///   - pattern: 正则表达式。 Regular expression.
+    ///   - options: 正则选项。 Regex options.
+    /// - Returns: 是否全匹配成功。 True for a full match.
     private func matchRegex(_ pattern: String, options: NSRegularExpression.Options) -> Bool {
         guard let regex = try? NSRegularExpression(pattern: pattern, options: options) else {
             return false
@@ -154,10 +154,10 @@ public extension String {
         return match.range.location == 0 && match.range.length == range.length
     }
 
-    /// Luhn 校验。
+    /// Luhn 校验。 Validate the Luhn checksum.
     ///
-    /// - Parameter digits: 纯数字银行卡号字符串。
-    /// - Returns: 是否通过 Luhn 校验。
+    /// - Parameter digits: 纯数字银行卡号字符串。 Card number containing digits only.
+    /// - Returns: 是否通过 Luhn 校验。 True for a valid Luhn checksum.
     private static func luhnCheck(_ digits: String) -> Bool {
         var sum = 0
         let reversed = digits.reversed().map { String($0) }

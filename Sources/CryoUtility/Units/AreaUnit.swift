@@ -1,42 +1,42 @@
 import Foundation
 
-/// 面积单位（以平方米 `squareMeter` 为基准单位）。
+/// 面积单位（以平方米 `squareMeter` 为基准单位）。 Area units based on square meters.
 public enum AreaUnit: String, CaseIterable {
-    /// 平方毫米（mm²）
+    /// 平方毫米（mm²） Square millimeter.
     case squareMillimeter
-    /// 平方厘米（cm²）
+    /// 平方厘米（cm²） Square centimeter.
     case squareCentimeter
-    /// 平方分米（dm²）
+    /// 平方分米（dm²） Square decimeter.
     case squareDecimeter
-    /// 平方米（m²）
+    /// 平方米（m²） Square meter.
     case squareMeter
-    /// 平方千米（km²）
+    /// 平方千米（km²） Square kilometer.
     case squareKilometer
-    /// 公顷（ha）
+    /// 公顷（ha） Hectare.
     case hectare
-    /// 英亩（acre）
+    /// 英亩（acre） Acre.
     case acre
-    /// 平方英尺（ft²）
+    /// 平方英尺（ft²） Square foot.
     case squareFoot
-    /// 平方英寸（in²）
+    /// 平方英寸（in²） Square inch.
     case squareInch
-    /// 亩（市制）
+    /// 亩（市制） Chinese mu.
     case mu
-    /// 市顷（1 顷 = 100 市亩）
+    /// 市顷（1 顷 = 100 市亩） Chinese qing, equal to 100 mu.
     case qing
-    /// 公亩（a）
+    /// 公亩（a） Are.
     case are
-    /// 平方码（yd²）
+    /// 平方码（yd²） Square yard.
     case squareYard
-    /// 平方英里（mi²）
+    /// 平方英里（mi²） Square mile.
     case squareMile
 }
 
 public extension AreaUnit {
-    /// 获取单位的本地化名称。
+    /// 获取单位的本地化名称。 Look up the localized unit name.
     ///
-    /// - Parameter locale: 传入 nil 时使用系统首选语言。
-    /// - Returns: 本地化后的单位名称。
+    /// - Parameter locale: 传入 nil 时使用系统首选语言。 Use system preferences when nil.
+    /// - Returns: 本地化后的单位名称。 Localized unit name.
     /// - Example: `AreaUnit.squareMeter.localizedName()`
     func localizedName(locale: Locale? = nil) -> String {
         SDKLocalization(locale: locale).text("unit.area.\(rawValue)")

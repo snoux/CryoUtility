@@ -3,21 +3,25 @@ import Foundation
 #if canImport(CoreLocation)
 import CoreLocation
 
-/// 经纬度所属的坐标系。
+/// 经纬度所属的坐标系。 Reference system for latitude and longitude.
 public enum CoordinateSystem: String, CaseIterable, Sendable {
-    /// GPS 原始经纬度。
+    /// GPS 原始经纬度。 Raw GPS coordinates.
     case wgs84
-    /// 火星坐标，高德、腾讯的国内地图常用。
+    /// 火星坐标，高德、腾讯的国内地图常用。 GCJ-02 coordinates used by Amap and Tencent in China.
     case gcj02
-    /// 百度经纬度坐标。
+    /// 百度经纬度坐标。 Baidu geographic coordinates.
     case bd09LL
 }
 
 public extension CLLocationCoordinate2D {
-    /// 在经纬度坐标系之间离线近似转换。相同坐标系或在算法覆盖矩形外时返回原值。
+    /// 在经纬度坐标系之间离线近似转换。相同坐标系或在算法覆盖矩形外时返回原值。 Approximate offline conversion. Return unchanged for identical systems or outside the coverage rectangle.
     ///
-    /// 覆盖矩形不代表地图服务的实际适用区域。请根据数据来源和地图产品指定坐标系。
-    /// - Throws: `ConversionError.invalidCoordinate`，输入经纬度无效。
+    /// 覆盖矩形不代表地图服务的实际适用区域。请根据数据来源和地图产品指定坐标系。 The rectangle only bounds the algorithm. Choose systems according to the data source and map provider.
+    /// - Throws: `ConversionError.invalidCoordinate`，输入经纬度无效。 ConversionError.invalidCoordinate for invalid coordinates.
+    ///
+    /// - Parameter source: 原坐标系 Source coordinate system.
+    /// - Parameter target: 目标坐标系 Target coordinate system.
+    /// - Returns: 目标坐标系下的近似值，覆盖范围外保留原值 Approximate target coordinate or original outside coverage.
     func converted(from source: CoordinateSystem, to target: CoordinateSystem) throws -> CLLocationCoordinate2D {
         guard isValidCoordinate else {
             throw ConversionError.invalidCoordinate("\(latitude),\(longitude)")
@@ -39,7 +43,7 @@ public extension CLLocationCoordinate2D {
     }
 }
 
-// Offset formulas adapted from https://github.com/wandergis/coordTransform_py (MIT).
+// Offset formulas adapted from https://github.com/wandergis/coordTransform_py (MIT). 偏移公式来源见链接。
 private enum CoordinateOffset {
     static let semiMajorAxis = 6_378_245.0
     static let eccentricitySquared = 0.00669342162296594323

@@ -237,7 +237,7 @@ private final class MockNetworkPathMonitor: NetworkPathMonitoring {
 
     func cancel() {
         cancelCount += 1
-        // Keep the handler to simulate callbacks already in flight at cancellation.
+        // Keep the handler to simulate callbacks already in flight at cancellation. 保留回调，模拟取消监听时已经发出但尚未送达的通知。
     }
 
     func emit(_ snapshot: NetworkSnapshot) {

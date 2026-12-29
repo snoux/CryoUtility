@@ -6,28 +6,38 @@ import Observation
 import UIKit
 #endif
 
-/// 持续监听电量、充电状态、低电量模式和温度压力等级。
+/// 持续监听电量、充电状态、低电量模式和温度压力等级。 Observe battery level, charging, low power mode and thermal pressure.
 ///
-/// SwiftUI 中使用 `@State` 持有。支持 macOS 内置电池和 UIKit 电池接口。
-/// 电池数据不可用时仍监听低电量模式和温度状态。
+/// SwiftUI 中使用 `@State` 持有。支持 macOS 内置电池和 UIKit 电池接口。 Keep in SwiftUI @State for Mac or UIKit battery readings.
+/// 电池数据不可用时仍监听低电量模式和温度状态。 Keep observing low power mode and thermal state without battery readings.
 @MainActor
 @Observable
 public final class BatteryMonitor {
+    /// 最近一次采样，停止后重置 Latest sample, reset on stop.
     public private(set) var snapshot: BatterySnapshot = .unknown
+    /// 是否正在接收系统更新 Whether monitoring is active.
     public private(set) var isMonitoring = false
 
+    /// 电量比例，未知时为空 Charge fraction or nil.
     public var batteryLevel: Float? { snapshot.level }
+    /// 电量百分数，未知时为空 Charge percentage or nil.
     public var batteryPercentage: Double? { snapshot.percentage }
+    /// 本地化电量百分比 Localized charge percentage.
     public var batteryPercentageText: String { snapshot.percentageText }
+    /// 当前充电状态 Current battery state.
     public var batteryState: BatteryState { snapshot.state }
+    /// 本地化充电状态 Localized battery state.
     public var batteryStateText: String { snapshot.stateText }
+    /// 低电量模式标志，未知时为空 Low power mode flag or nil.
     public var isLowPowerModeEnabled: Bool? { snapshot.isLowPowerModeEnabled }
+    /// 系统温度压力级别 System thermal pressure level.
     public var thermalState: DeviceThermalState { snapshot.thermalState }
 
     @ObservationIgnored private var source: (any BatteryStateSource)?
     @ObservationIgnored private var generation: UInt64 = 0
     @ObservationIgnored private let makeSource: () -> any BatteryStateSource
 
+    /// 创建尚未开始监听的实例 Create an idle monitor.
     public convenience init() {
         self.init(makeSource: { SystemBatteryStateSource() })
     }
@@ -36,7 +46,7 @@ public final class BatteryMonitor {
         self.makeSource = makeSource
     }
 
-    /// 开始监听并立即读取当前值；重复调用安全。
+    /// 开始监听并立即读取当前值；重复调用安全。 Start and read immediately. Repeated calls are safe.
     public func start() {
         guard !isMonitoring else { return }
         generation &+= 1
@@ -57,7 +67,7 @@ public final class BatteryMonitor {
         snapshot = source.snapshot
     }
 
-    /// 停止监听并清除快照，之后可重新启动。
+    /// 停止监听并清除快照，之后可重新启动。 Stop updates and discard the snapshot until restarted.
     public func stop() {
         guard isMonitoring else { return }
         generation &+= 1
@@ -101,7 +111,7 @@ final class SystemBatteryStateSource: BatteryStateSource {
         BatteryMonitoringLeasePool.shared.acquire()
         #endif
 
-        // Access thermalState before registering, as required by ProcessInfo.
+        // Access thermalState before registering, as required by ProcessInfo. 按系统要求先读取温度状态，再注册通知。
         _ = ProcessInfo.processInfo.thermalState
         var names: [Notification.Name] = [
             .NSProcessInfoPowerStateDidChange,
@@ -136,7 +146,7 @@ final class SystemBatteryStateSource: BatteryStateSource {
     }
 }
 
-/// Coordinates the process-wide UIDevice flag across readers and monitor instances.
+/// Coordinates the process-wide UIDevice flag across readers and monitor instances. 协调多个读取者和监听实例共享的设备开关。
 @MainActor
 final class BatteryMonitoringLeasePool {
     private let getEnabled: () -> Bool

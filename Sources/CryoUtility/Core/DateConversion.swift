@@ -1,12 +1,12 @@
 import Foundation
 
-/// 日期转换与比较工具。
+/// 日期转换与比较工具。 Convert and compare dates.
 public enum DateConversion {
-    /// 时间戳单位。
+    /// 时间戳单位。 Unix timestamp unit.
     public enum TimestampUnit: String, CaseIterable {
-        /// 秒级时间戳（如 `1704067200`）。
+        /// 秒级时间戳（如 `1704067200`）。 Unix timestamp in seconds.
         case second
-        /// 毫秒级时间戳（如 `1704067200000`）。
+        /// 毫秒级时间戳（如 `1704067200000`）。 Unix timestamp in milliseconds.
         case millisecond
 
         var factor: Decimal {
@@ -17,15 +17,15 @@ public enum DateConversion {
         }
     }
 
-    /// 日期差值单位。
+    /// 日期差值单位。 Unit of a date difference.
     public enum DateDifferenceUnit: String, CaseIterable {
-        /// 秒。
+        /// 秒。 Second.
         case second
-        /// 分钟。
+        /// 分钟。 Minute.
         case minute
-        /// 小时。
+        /// 小时。 Hour.
         case hour
-        /// 天（按 24 小时）。
+        /// 天（按 24 小时）。 Fixed 24-hour day.
         case day
 
         var factor: Decimal {
@@ -38,33 +38,33 @@ public enum DateConversion {
         }
     }
 
-    /// 相对时间标签。
+    /// 相对时间标签。 Relative calendar label.
     public enum RelativeDateTag: String, CaseIterable {
-        /// 前天。
+        /// 前天。 Two days ago.
         case dayBeforeYesterday
-        /// 昨天。
+        /// 昨天。 Yesterday.
         case yesterday
-        /// 今天。
+        /// 今天。 Today.
         case today
-        /// 明天。
+        /// 明天。 Tomorrow.
         case tomorrow
-        /// 上周。
+        /// 上周。 Previous week.
         case lastWeek
-        /// 下周。
+        /// 下周。 Following week.
         case nextWeek
-        /// 去年。
+        /// 去年。 Previous year.
         case lastYear
-        /// 明年。
+        /// 明年。 Next year.
         case nextYear
     }
 
-    /// 将字符串解析为 `Date`。
+    /// 将字符串解析为 `Date`。 Parse date text.
     ///
     /// - Parameters:
-    ///   - text: 输入日期字符串。
-    ///   - format: 输入格式。
-    ///   - context: 日期上下文（语言/时区/日历）。
-    /// - Returns: 解析后的 `Date`。
+    ///   - text: 输入日期字符串。 Date text.
+    ///   - format: 输入格式。 Input format.
+    ///   - context: 日期上下文（语言/时区/日历）。 Locale, zone and calendar.
+    /// - Returns: 解析后的 `Date`。 Parsed Date.
     /// - Throws: `ConversionError.invalidDate`
     public static func parse(
         _ text: String,
@@ -83,13 +83,13 @@ public enum DateConversion {
         return date
     }
 
-    /// 将 `Date` 格式化为字符串。
+    /// 将 `Date` 格式化为字符串。 Format a Date as text.
     ///
     /// - Parameters:
-    ///   - date: 输入日期。
-    ///   - format: 输出格式。
-    ///   - context: 日期上下文（语言/时区/日历）。
-    /// - Returns: 格式化后的日期字符串。
+    ///   - date: 输入日期。 Input date.
+    ///   - format: 输出格式。 Output format.
+    ///   - context: 日期上下文（语言/时区/日历）。 Locale, zone and calendar.
+    /// - Returns: 格式化后的日期字符串。 Formatted date.
     public static func format(
         _ date: Date,
         format: String,
@@ -102,14 +102,14 @@ public enum DateConversion {
         return formatter.string(from: date)
     }
 
-    /// 比较两个日期字符串。
+    /// 比较两个日期字符串。 Compare two dates in text form.
     ///
     /// - Parameters:
-    ///   - lhs: 左侧日期字符串。
-    ///   - rhs: 右侧日期字符串。
-    ///   - format: 输入格式。
-    ///   - context: 日期上下文（语言/时区/日历）。
-    /// - Returns: 比较结果。
+    ///   - lhs: 左侧日期字符串。 Left date text.
+    ///   - rhs: 右侧日期字符串。 Right date text.
+    ///   - format: 输入格式。 Input format.
+    ///   - context: 日期上下文（语言/时区/日历）。 Locale, zone and calendar.
+    /// - Returns: 比较结果。 Ordering of the operands.
     /// - Throws: `ConversionError.invalidDate`
     public static func compare(
         _ lhs: String,
@@ -122,15 +122,15 @@ public enum DateConversion {
         return left.compare(right)
     }
 
-    /// 计算两个日期字符串的差值。
+    /// 计算两个日期字符串的差值。 Find the difference between date strings.
     ///
     /// - Parameters:
-    ///   - lhs: 左侧日期字符串。
-    ///   - rhs: 右侧日期字符串。
-    ///   - unit: 差值单位。
-    ///   - format: 输入格式。
-    ///   - context: 日期上下文（语言/时区/日历）。
-    /// - Returns: `rhs - lhs` 的差值。
+    ///   - lhs: 左侧日期字符串。 Left date text.
+    ///   - rhs: 右侧日期字符串。 Right date text.
+    ///   - unit: 差值单位。 Unit of the difference.
+    ///   - format: 输入格式。 Input format.
+    ///   - context: 日期上下文（语言/时区/日历）。 Locale, zone and calendar.
+    /// - Returns: `rhs - lhs` 的差值。 Right minus left.
     /// - Throws: `ConversionError.invalidDate`
     public static func difference(
         _ lhs: String,
@@ -146,49 +146,49 @@ public enum DateConversion {
         return seconds / unit.factor
     }
 
-    /// 时间戳转 `Date`。
+    /// 时间戳转 `Date`。 Read a Date from a timestamp.
     ///
     /// - Parameters:
-    ///   - timestamp: 时间戳值。
-    ///   - unit: 时间戳单位（秒或毫秒）。
-    /// - Returns: 转换后的日期。
+    ///   - timestamp: 时间戳值。 Unix timestamp.
+    ///   - unit: 时间戳单位（秒或毫秒）。 Seconds or milliseconds.
+    /// - Returns: 转换后的日期。 Converted date.
     public static func date(from timestamp: Decimal, unit: TimestampUnit = .second) -> Date {
         let seconds = timestamp / unit.factor
         return Date(timeIntervalSince1970: NSDecimalNumber(decimal: seconds).doubleValue)
     }
 
-    /// `Date` 转时间戳。
+    /// `Date` 转时间戳。 Convert Date to a Unix timestamp.
     ///
     /// - Parameters:
-    ///   - date: 输入日期。
-    ///   - unit: 时间戳单位（秒或毫秒）。
-    /// - Returns: 时间戳值。
+    ///   - date: 输入日期。 Input date.
+    ///   - unit: 时间戳单位（秒或毫秒）。 Seconds or milliseconds.
+    /// - Returns: 时间戳值。 Unix timestamp.
     public static func timestamp(from date: Date, unit: TimestampUnit = .second) -> Decimal {
         Decimal(date.timeIntervalSince1970) * unit.factor
     }
 
-    /// 时间戳单位转换。
+    /// 时间戳单位转换。 Change timestamp units.
     ///
     /// - Parameters:
-    ///   - value: 原始时间戳。
-    ///   - from: 源时间戳单位。
-    ///   - to: 目标时间戳单位。
-    /// - Returns: 转换后的时间戳。
+    ///   - value: 原始时间戳。 Original timestamp.
+    ///   - from: 源时间戳单位。 Source timestamp unit.
+    ///   - to: 目标时间戳单位。 Target timestamp unit.
+    /// - Returns: 转换后的时间戳。 Timestamp in the target unit.
     public static func convertTimestamp(_ value: Decimal, from: TimestampUnit, to: TimestampUnit) -> Decimal {
         let seconds = value / from.factor
         return seconds * to.factor
     }
 
-    /// 判断目标时间是否在“参考时间往前指定区间”内。
+    /// 判断目标时间是否在“参考时间往前指定区间”内。 Check the target against the lookback window.
     ///
     /// - Parameters:
-    ///   - target: 目标时间。
-    ///   - value: 范围值（例如 `7`）。
-    ///   - component: 时间粒度（如 `.day`、`.month`）。
-    ///   - reference: 参考时间。
-    ///   - context: 日期上下文（语言/时区/日历）。
-    ///   - inclusive: 是否包含边界。
-    /// - Returns: 是否落在指定区间内。
+    ///   - target: 目标时间。 Target instant.
+    ///   - value: 范围值（例如 `7`）。 Window size such as 7.
+    ///   - component: 时间粒度（如 `.day`、`.month`）。 Granularity such as day or month.
+    ///   - reference: 参考时间。 Reference instant.
+    ///   - context: 日期上下文（语言/时区/日历）。 Locale, zone and calendar.
+    ///   - inclusive: 是否包含边界。 Include endpoints.
+    /// - Returns: 是否落在指定区间内。 True for a date in range.
     public static func isWithinPastRange(
         _ target: Date,
         value: Int,
@@ -208,14 +208,14 @@ public enum DateConversion {
         return target > start && target < reference
     }
 
-    /// 判断目标时间是否处于指定起止时间区间。
+    /// 判断目标时间是否处于指定起止时间区间。 Check the target against both endpoints.
     ///
     /// - Parameters:
-    ///   - target: 目标时间。
-    ///   - start: 起始时间。
-    ///   - end: 结束时间。
-    ///   - inclusive: 是否包含边界。
-    /// - Returns: 是否处于指定区间内。
+    ///   - target: 目标时间。 Target instant.
+    ///   - start: 起始时间。 Start instant.
+    ///   - end: 结束时间。 End instant.
+    ///   - inclusive: 是否包含边界。 Include endpoints.
+    /// - Returns: 是否处于指定区间内。 True for a date in range.
     public static func isInRange(_ target: Date, from start: Date, to end: Date, inclusive: Bool = true) -> Bool {
         let lower = min(start, end)
         let upper = max(start, end)
@@ -225,14 +225,14 @@ public enum DateConversion {
         return target > lower && target < upper
     }
 
-    /// 判断目标时间是否符合“昨天/今天/明天/上周/下周/去年/明年”等相对标签。
+    /// 判断目标时间是否符合“昨天/今天/明天/上周/下周/去年/明年”等相对标签。 Match a relative day, week or year.
     ///
     /// - Parameters:
-    ///   - target: 目标时间。
-    ///   - tag: 相对时间标签。
-    ///   - reference: 参考时间。
-    ///   - context: 日期上下文（语言/时区/日历）。
-    /// - Returns: 是否匹配指定相对时间标签。
+    ///   - target: 目标时间。 Target instant.
+    ///   - tag: 相对时间标签。 Relative time label.
+    ///   - reference: 参考时间。 Reference instant.
+    ///   - context: 日期上下文（语言/时区/日历）。 Locale, zone and calendar.
+    /// - Returns: 是否匹配指定相对时间标签。 True for a matching relative label.
     public static func isRelative(
         _ target: Date,
         as tag: RelativeDateTag,

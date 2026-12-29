@@ -1,58 +1,58 @@
 import Foundation
 
-/// 长度单位（以米 `meter` 为基准单位）。
+/// 长度单位（以米 `meter` 为基准单位）。 Length units based on meters.
 public enum LengthUnit: String, CaseIterable {
-    /// 皮米（pm）
+    /// 皮米（pm） Picometer.
     case picometer
-    /// 纳米（nm）
+    /// 纳米（nm） Nanometer.
     case nanometer
-    /// 微米（μm）
+    /// 微米（μm） Micrometer.
     case micrometer
-    /// 毫米（mm）
+    /// 毫米（mm） Millimeter.
     case millimeter
-    /// 厘米（cm）
+    /// 厘米（cm） Centimeter.
     case centimeter
-    /// 分米（dm）
+    /// 分米（dm） Decimeter.
     case decimeter
-    /// 米（m）
+    /// 米（m） Meter.
     case meter
-    /// 千米/公里（km）
+    /// 千米/公里（km） Kilometer.
     case kilometer
-    /// 海里（nmi）
+    /// 海里（nmi） Nautical mile.
     case nauticalMile
-    /// 英里（mi）
+    /// 英里（mi） Mile.
     case mile
-    /// 弗隆（fur）
+    /// 弗隆（fur） Furlong.
     case furlong
-    /// 码（yd）
+    /// 码（yd） Yard.
     case yard
-    /// 英尺（ft）
+    /// 英尺（ft） Foot.
     case foot
-    /// 英寸（in）
+    /// 英寸（in） Inch.
     case inch
-    /// 里（市制）
+    /// 里（市制） Chinese li.
     case li
-    /// 丈（市制）
+    /// 丈（市制） Chinese zhang.
     case zhang
-    /// 尺（市制）
+    /// 尺（市制） Chinese chi.
     case chi
-    /// 寸（市制）
+    /// 寸（市制） Chinese cun.
     case cun
-    /// 分（市制）
+    /// 分（市制） Chinese fen.
     case fen
-    /// 厘（市制）
+    /// 厘（市制） Chinese li.
     case liSmall
-    /// 毫（市制）
+    /// 毫（市制） Chinese hao.
     case hao
-    /// 光年（ly）
+    /// 光年（ly） Light year.
     case lightYear
 }
 
 public extension LengthUnit {
-    /// 获取单位的本地化名称。
+    /// 获取单位的本地化名称。 Look up the localized unit name.
     ///
-    /// - Parameter locale: 传入 nil 时使用系统首选语言。
-    /// - Returns: 本地化后的单位名称。
+    /// - Parameter locale: 传入 nil 时使用系统首选语言。 Use system preferences when nil.
+    /// - Returns: 本地化后的单位名称。 Localized unit name.
     /// - Example: `LengthUnit.meter.localizedName()`
     func localizedName(locale: Locale? = nil) -> String {
         SDKLocalization(locale: locale).text("unit.length.\(rawValue)")

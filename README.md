@@ -1,8 +1,29 @@
-![CryoUtility — SWIFT UTILITY SDK](./assets/cover.svg)
+![CryoUtility](./assets/CryoUtility-zh.svg)
 
 # CryoUtility
 
 [中文](./README.md) | [English](./README_EN.md) | [自动选择语言（GitHub Pages）](./docs/index.html)
+
+## 转换第一个值
+
+在 Xcode 选择 **File → Add Package Dependencies**，输入 `https://github.com/snoux/CryoUtility.git`，选择 Exact Version [3.0.0](https://github.com/snoux/CryoUtility/releases/tag/3.0.0)，将 **CryoCore** 加入 App target。需要完整版时选择 **CryoUtility**，将下方导入改为 `import CryoUtility`。
+
+```swift
+import CryoCore
+
+print("18".int ?? -1)     // 18
+print("18px".int ?? -1)   // -1
+```
+
+**常见错误**
+
+找不到模块时，检查 target 是否关联了对应产品。日期偏差过大时，检查时间戳单位是秒还是毫秒。金额返回 nil 时，使用 `"12.50"` 这样的普通十进制文本，去掉货币后缀。
+
+**本地开发版，尚未发布**
+
+ISO 8601 字段会拒绝不存在的日期和尾随文本。完整版换算直接使用 Float 的十进制表示，避免先转 Double 引入额外小数位。这些修复未包含在 3.0.0 中。
+
+如果此前已锁定 3.0.0，请核对解析后的提交以 `96904dc` 开头。遇到指纹不匹配时先核实仓库和标签来源。
 
 ## 选择产品
 
@@ -73,7 +94,6 @@ if let price = "128.88".decimal {
 }
 ```
 
-- 点击观看：[CryoUtility Demo Video](https://github.com/snoux/CryoUtility/releases/download/1.0.0/demo.mp4)
 
 ## 从 SwiftUtilityKit 2.x 升级
 
@@ -918,26 +938,19 @@ let amapText = gcj.string(order: .longitudeLatitude) // 116.410244,39.916404
 ### 读取设备信息
 
 ```swift
-// 获取系统版本号
-let sys = DeviceInfo.systemVersion
-// 获取设备机型名称
-let model = DeviceInfo.modelName
-// 获取当前 App 版本号 + 构建号
-let app = DeviceInfo.appVersionWithBuild
-#if canImport(UIKit) && !os(visionOS)
-// 获取屏幕物理分辨率（像素）
-let px = DeviceInfo.pixelResolutionText
-#endif
-#if os(macOS) || (canImport(UIKit) && !os(tvOS) && !os(watchOS))
-// 获取当前电池百分比文本
-let battery = DeviceInfo.batteryPercentageText
-#endif
-// 获取设备总容量文本
-let total = DeviceInfo.totalDiskSpaceText
-// 获取设备剩余容量文本
-let free = DeviceInfo.freeDiskSpaceText
-// 获取设备已用容量文本
-let used = DeviceInfo.usedDiskSpaceText
+import CryoUtility
+
+@MainActor
+func printDeviceInfo() {
+    print(DeviceInfo.systemVersion, DeviceInfo.modelName, DeviceInfo.appVersionWithBuild)
+    #if canImport(UIKit) && !os(visionOS)
+    print(DeviceInfo.pixelResolutionText)
+    #endif
+    #if os(macOS) || (canImport(UIKit) && !os(tvOS) && !os(watchOS))
+    print(DeviceInfo.batteryPercentageText)
+    #endif
+    print(DeviceInfo.totalDiskSpaceText, DeviceInfo.freeDiskSpaceText, DeviceInfo.usedDiskSpaceText)
+}
 ```
 
 ### 读取当前机型
@@ -1070,16 +1083,15 @@ func exportDeviceDiagnostics() throws -> (json: String, text: String) {
 在主 Actor 上读取一次 Mac 电池快照。
 
 ```swift
-// 在主 Actor 上采集一次电池快照
-let battery = DeviceInfo.batterySnapshot
-// 读取 0 到 100 的电量百分比，不可用时为 nil
-let percentage = battery.percentage
-// 读取可直接显示的状态，例如「已接电，未充电」
-let status = battery.stateText
-// 检查 Mac 是否接入外部电源
-let isPluggedIn = battery.isConnectedToPower
-// 检查 Mac 是否正在给内置电池充电
-let isCharging = battery.isCharging
+import CryoUtility
+
+@MainActor
+func printBatteryInfo() {
+    let battery = DeviceInfo.batterySnapshot
+    print(battery.percentageText, battery.stateText)
+    // 无法读取的状态保留为 nil。
+    print(battery.isConnectedToPower as Any, battery.isCharging as Any)
+}
 ```
 
 没有内置电池时，电量和接电标记为 `nil`。Mac 的接电和充电标记分别存放在 `isConnectedToPower` 和 `isCharging`。当两者为 `true` 和 `false` 且系统未报告充满时，`state` 为 `.unknown`，`stateText` 显示「已接电，未充电」对应的本地化标签。需要持续更新时可从 `BatteryMonitor.snapshot` 读取这些值。

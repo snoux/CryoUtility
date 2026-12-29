@@ -30,10 +30,10 @@ enum ChineseUppercaseConverter {
         "兆": 1_000_000_000_000
     ]
 
-    /// 普通数字转中文大写数字。
+    /// 普通数字转中文大写数字。 Spell a number in financial Chinese.
     ///
-    /// - Parameter value: 输入值。
-    /// - Returns: 中文大写数字。
+    /// - Parameter value: 输入值。 Source value.
+    /// - Returns: 中文大写数字。 Financial Chinese numeral.
     /// - Example: `ChineseUppercaseConverter.toUppercaseNumber(1234.56)`
     static func toUppercaseNumber(_ value: Decimal) -> String {
         let isNegative = value < 0
@@ -49,10 +49,10 @@ enum ChineseUppercaseConverter {
         return (isNegative ? "负" : "") + integerUpper + decimalUpper
     }
 
-    /// 普通数字转中文金额大写。
+    /// 普通数字转中文金额大写。 Spell an amount in financial Chinese.
     ///
-    /// - Parameter value: 输入值。
-    /// - Returns: 中文金额大写。
+    /// - Parameter value: 输入值。 Source value.
+    /// - Returns: 中文金额大写。 Chinese currency in words.
     /// - Example: `ChineseUppercaseConverter.toUppercaseCurrency(1234.56)`
     static func toUppercaseCurrency(_ value: Decimal) -> String {
         let isNegative = value < 0
@@ -82,10 +82,10 @@ enum ChineseUppercaseConverter {
         return (isNegative ? "负" : "") + result
     }
 
-    /// 中文大写数字（含金额）转普通数字。
+    /// 中文大写数字（含金额）转普通数字。 Parse financial Chinese numerals or amounts.
     ///
-    /// - Parameter text: 中文数字文本。
-    /// - Returns: 解析后的十进制数值。
+    /// - Parameter text: 中文数字文本。 Chinese numeral.
+    /// - Returns: 解析后的十进制数值。 Parsed decimal.
     /// - Throws: `ConversionError.invalidChineseNumeral`
     /// - Example: `try ChineseUppercaseConverter.parse("壹仟元整")`
     static func parse(_ text: String) throws -> Decimal {
@@ -100,10 +100,10 @@ enum ChineseUppercaseConverter {
         return try parseStandard(trimmed)
     }
 
-    /// 整数部分转中文大写。
+    /// 整数部分转中文大写。 Spell whole digits in financial Chinese.
     ///
-    /// - Parameter text: 整数字符串。
-    /// - Returns: 中文大写字符串。
+    /// - Parameter text: 整数字符串。 Integer text.
+    /// - Returns: 中文大写字符串。 Financial Chinese text.
     private static func integerToUppercase(_ text: String) -> String {
         let stripped = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let value = Int(stripped), value != 0 else {
@@ -146,10 +146,10 @@ enum ChineseUppercaseConverter {
         return result
     }
 
-    /// 四位节段转中文大写。
+    /// 四位节段转中文大写。 Spell a four-digit group in financial Chinese.
     ///
-    /// - Parameter section: 0...9999 的节段值。
-    /// - Returns: 节段中文大写字符串。
+    /// - Parameter section: 0...9999 的节段值。 Four-digit group, 0...9999.
+    /// - Returns: 节段中文大写字符串。 Group in financial Chinese.
     private static func sectionToUppercase(_ section: Int) -> String {
         var value = section
         var index = 0
@@ -178,10 +178,10 @@ enum ChineseUppercaseConverter {
         return result
     }
 
-    /// 解析普通中文数字（非金额格式）。
+    /// 解析普通中文数字（非金额格式）。 Parse a Chinese numeral without currency units.
     ///
-    /// - Parameter text: 中文数字字符串。
-    /// - Returns: 解析结果。
+    /// - Parameter text: 中文数字字符串。 Chinese numeral.
+    /// - Returns: 解析结果。 Parsed number.
     /// - Throws: `ConversionError.invalidChineseNumeral`
     private static func parseStandard(_ text: String) throws -> Decimal {
         var normalized = text.replacingOccurrences(of: "圆", with: "")
@@ -218,10 +218,10 @@ enum ChineseUppercaseConverter {
         return result
     }
 
-    /// 解析中文金额格式。
+    /// 解析中文金额格式。 Parse Chinese currency text.
     ///
-    /// - Parameter text: 中文金额字符串。
-    /// - Returns: 解析结果。
+    /// - Parameter text: 中文金额字符串。 Chinese currency text.
+    /// - Returns: 解析结果。 Parsed number.
     /// - Throws: `ConversionError.invalidChineseNumeral`
     private static func parseCurrency(_ text: String) throws -> Decimal {
         var normalized = text.replacingOccurrences(of: "圆", with: "元")
@@ -265,12 +265,12 @@ enum ChineseUppercaseConverter {
         return result
     }
 
-    /// 解析金额小数位（角/分）字符。
+    /// 解析金额小数位（角/分）字符。 Read a jiao or fen digit.
     ///
     /// - Parameters:
-    ///   - text: 待解析文本。
-    ///   - source: 原始输入文本（用于错误提示）。
-    /// - Returns: 小数位数字（0...9）。
+    ///   - text: 待解析文本。 Text to parse.
+    ///   - source: 原始输入文本（用于错误提示）。 Original text for errors.
+    /// - Returns: 小数位数字（0...9）。 Fractional digit from 0 to 9.
     /// - Throws: `ConversionError.invalidChineseNumeral`
     private static func parseFractionDigit(_ text: String, source: String) throws -> Int {
         let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -285,10 +285,10 @@ enum ChineseUppercaseConverter {
         throw ConversionError.invalidChineseNumeral(source)
     }
 
-    /// 解析中文整数部分。
+    /// 解析中文整数部分。 Parse the whole part of a Chinese numeral.
     ///
-    /// - Parameter text: 中文整数文本。
-    /// - Returns: 解析后的整数。
+    /// - Parameter text: 中文整数文本。 Chinese integer.
+    /// - Returns: 解析后的整数。 Parsed integer.
     /// - Throws: `ConversionError.invalidChineseNumeral`
     private static func parseChineseInteger(_ text: String) throws -> Int {
         let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)

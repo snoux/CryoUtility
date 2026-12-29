@@ -1,44 +1,44 @@
 import Foundation
 
-/// 体积单位（以升 `liter` 为基准单位）。
+/// 体积单位（以升 `liter` 为基准单位）。 Volume units based on liters.
 public enum VolumeUnit: String, CaseIterable {
-    /// 毫升（mL）
+    /// 毫升（mL） Milliliter.
     case milliliter
-    /// 升（L）
+    /// 升（L） Liter.
     case liter
-    /// 立方米（m³）
+    /// 立方米（m³） Cubic meter.
     case cubicMeter
-    /// 茶匙（tsp）
+    /// 茶匙（tsp） Teaspoon.
     case teaspoon
-    /// 汤匙（tbsp）
+    /// 汤匙（tbsp） Tablespoon.
     case tablespoon
-    /// 杯（cup）
+    /// 杯（cup） Cup.
     case cup
-    /// 品脱（pt）
+    /// 品脱（pt） Pint.
     case pint
-    /// 加仑（gal）
+    /// 加仑（gal） Gallon.
     case gallon
-    /// 立方厘米（cm³）
+    /// 立方厘米（cm³） Cubic centimeter.
     case cubicCentimeter
-    /// 立方英寸（in³）
+    /// 立方英寸（in³） Cubic inch.
     case cubicInch
-    /// 微升（μL）
+    /// 微升（μL） Microliter.
     case microliter
-    /// 立方毫米（mm³）
+    /// 立方毫米（mm³） Cubic millimeter.
     case cubicMillimeter
-    /// 立方分米（dm³）
+    /// 立方分米（dm³） Cubic decimeter.
     case cubicDecimeter
-    /// 立方英尺（ft³）
+    /// 立方英尺（ft³） Cubic foot.
     case cubicFoot
-    /// 立方码（yd³）
+    /// 立方码（yd³） Cubic yard.
     case cubicYard
 }
 
 public extension VolumeUnit {
-    /// 获取单位的本地化名称。
+    /// 获取单位的本地化名称。 Look up the localized unit name.
     ///
-    /// - Parameter locale: 传入 nil 时使用系统首选语言。
-    /// - Returns: 本地化后的单位名称。
+    /// - Parameter locale: 传入 nil 时使用系统首选语言。 Use system preferences when nil.
+    /// - Returns: 本地化后的单位名称。 Localized unit name.
     /// - Example: `VolumeUnit.liter.localizedName()`
     func localizedName(locale: Locale? = nil) -> String {
         SDKLocalization(locale: locale).text("unit.volume.\(rawValue)")

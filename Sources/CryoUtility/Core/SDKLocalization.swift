@@ -1,6 +1,6 @@
 import Foundation
 
-/// 从 SDK 自己的资源包中选择文案，不依赖宿主 App 支持的语言。
+/// 从 SDK 自己的资源包中选择文案，不依赖宿主 App 支持的语言。 Resolve translations in the SDK bundle independently of app languages.
 struct SDKLocalization {
     private static let fallbackLanguage = "en"
     private let bundle: Bundle?

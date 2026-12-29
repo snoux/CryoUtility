@@ -1,10 +1,31 @@
-![CryoUtility — SWIFT UTILITY SDK](./assets/cover.svg)
+![CryoUtility](./assets/CryoUtility.svg)
 
 # CryoUtility
 
-Upgrade from 2.x by replacing the SwiftUtilityKit dependency and import with CryoUtility 3.0.0. Select CryoCore alone for lightweight field conversion. See the [migration examples](./README.md).
-
 [中文](./README.md) | [English](./README_EN.md) | [Auto Language (GitHub Pages)](./docs/index.html)
+
+## Convert your first value
+
+In Xcode choose **File → Add Package Dependencies**, enter `https://github.com/snoux/CryoUtility.git`, select Exact Version [3.0.0](https://github.com/snoux/CryoUtility/releases/tag/3.0.0) and add **CryoCore** to the app target. For the full toolkit select **CryoUtility** and change the import below.
+
+```swift
+import CryoCore
+
+print("18".int ?? -1)     // 18
+print("18px".int ?? -1)   // -1
+```
+
+**Troubleshooting**
+
+If the module is missing, check which product is linked to the target. For incorrect dates, check seconds versus milliseconds. For a nil amount, use plain decimal text such as `"12.50"` without a currency suffix.
+
+**Unreleased changes**
+
+The local development version rejects invalid calendar dates and trailing text in ISO 8601 fields. Full toolkit conversions use the original Float spelling to avoid extra digits from widening to Double. These fixes are absent from 3.0.0.
+
+**Migrating from 2.x**
+
+Replace the SwiftUtilityKit package and product with CryoUtility. Update imports and namespace references. If you previously pinned 3.0.0, verify that the resolved revision starts with `96904dc`. Check the repository and tag before resolving any fingerprint mismatch.
 
 ## Choose a product
 
@@ -71,7 +92,6 @@ if let price = "128.88".decimal {
 }
 ```
 
-- Watch here: [CryoUtility Demo Video](https://github.com/snoux/CryoUtility/releases/download/1.0.0/demo.mp4)
 
 ### Convert individual values
 
@@ -91,6 +111,34 @@ let created = 1735689600000.date(format: .milliseconds) // 2025-01-01 UTC
 ```
 
 Use `.string`, `.int`, `.int64`, `.float`, `.double`, `.bool`, `.decimal` or `.date(format:)` on strings, standard integers, Float, Double, Bool, Decimal and NSNumber. Integer conversion rejects fractional values. Use decimal strings for money. Boolean conversion accepts true, false, 1, 0 and the corresponding strings.
+
+### Convert fields in Decodable
+
+```swift
+// Only these explicit calls convert fields.
+import Foundation
+import CryoCore
+
+struct Profile: Decodable {
+    let id: String
+    let age: Int
+    let vip: Bool
+    enum CodingKeys: String, CodingKey { case id, age, vip }
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        id = fields.string(.id)
+        age = fields.int(.age, default: -1)
+        vip = fields.bool(.vip, default: true)
+    }
+}
+
+// Prints 7 18 false. A valid zero keeps its meaning.
+let data = Data(#"{"id":7,"age":"18","vip":0}"#.utf8)
+let profile = try JSONDecoder().decode(Profile.self, from: data)
+print(profile.id, profile.age, profile.vip)
+```
+
+Use the IfPresent variants for nil on missing, null, malformed or out-of-range fields. The other variants use the supplied default on failure. Pass an explicit timestamp unit or date pattern. Send amounts as plain decimal strings with up to 38 significant digits. Decoding cannot recover precision already lost in JSON numbers.
 
 ## Unit conversion and BMI
 
@@ -844,26 +892,19 @@ Description: Native macOS 14+ and UIKit platforms except watchOS support system,
 ### Read device information
 
 ```swift
-// Get system version
-let sys = DeviceInfo.systemVersion
-// Get human-readable device model name
-let model = DeviceInfo.modelName
-// Get app version + build
-let app = DeviceInfo.appVersionWithBuild
-#if canImport(UIKit) && !os(visionOS)
-// Get physical screen resolution in pixels
-let px = DeviceInfo.pixelResolutionText
-#endif
-#if os(macOS) || (canImport(UIKit) && !os(tvOS) && !os(watchOS))
-// Get battery percentage text
-let battery = DeviceInfo.batteryPercentageText
-#endif
-// Get total device storage text
-let total = DeviceInfo.totalDiskSpaceText
-// Get free device storage text
-let free = DeviceInfo.freeDiskSpaceText
-// Get used device storage text
-let used = DeviceInfo.usedDiskSpaceText
+import CryoUtility
+
+@MainActor
+func printDeviceInfo() {
+    print(DeviceInfo.systemVersion, DeviceInfo.modelName, DeviceInfo.appVersionWithBuild)
+    #if canImport(UIKit) && !os(visionOS)
+    print(DeviceInfo.pixelResolutionText)
+    #endif
+    #if os(macOS) || (canImport(UIKit) && !os(tvOS) && !os(watchOS))
+    print(DeviceInfo.batteryPercentageText)
+    #endif
+    print(DeviceInfo.totalDiskSpaceText, DeviceInfo.freeDiskSpaceText, DeviceInfo.usedDiskSpaceText)
+}
 ```
 
 ### Read the current model
@@ -996,16 +1037,15 @@ Screen dimensions use points and `bounds × scale` pixels; the latter is not nec
 Read a Mac battery snapshot on the main actor.
 
 ```swift
-// Capture one battery snapshot on the main actor
-let battery = DeviceInfo.batterySnapshot
-// Read battery percentage from 0 to 100, or nil when unavailable
-let percentage = battery.percentage
-// Read display text, such as plugged in without charging
-let status = battery.stateText
-// Check whether the Mac is connected to external power
-let isPluggedIn = battery.isConnectedToPower
-// Check whether the Mac is charging its internal battery
-let isCharging = battery.isCharging
+import CryoUtility
+
+@MainActor
+func printBatteryInfo() {
+    let battery = DeviceInfo.batterySnapshot
+    print(battery.percentageText, battery.stateText)
+    // Unknown readings stay nil.
+    print(battery.isConnectedToPower as Any, battery.isCharging as Any)
+}
 ```
 
 Without an internal battery, level and connection information are `nil`. macOS reports power connection and active charging through `isConnectedToPower` and `isCharging`. If those values are `true` and `false` and the system has not reported a full battery, `state` is `.unknown` and `stateText` displays the localized label for “Plugged in, not charging”. Read `BatteryMonitor.snapshot` for live updates.
